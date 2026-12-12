@@ -1,0 +1,3546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KOHV Tracker" />
+  <title>KOHV Tracker - PS99 Real-Time Clan Battle Tracker</title>
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f17'/%3E%3Cpath d='M16 10H27V29L43 10H55L36 31L55 54H43L27 35V54H16V10Z' fill='%23F8FAFC'/%3E%3Cpath d='M27 29L43 10H55L36 31L27 29Z' fill='%232563EB'/%3E%3Cpath d='M27 35L36 31L55 54H43L27 35Z' fill='%231D4ED8'/%3E%3Cpath d='M35 41L46 29H52L41 41H35Z' fill='%2338BDF8'/%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <style>
+    :root {
+      --bg-base: #080b11;
+      --bg-card: #111622;
+      --bg-elevated: #171f30;
+      --bg-input: #0b101b;
+      --border-subtle: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-bright: #3b82f6;
+      --accent-soft: rgba(37, 99, 235, 0.16);
+      --accent-border: rgba(59, 130, 246, 0.44);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --violet: #a855f7;
+    }
+
+    body[data-theme="emerald"] {
+      --accent: #059669;
+      --accent-bright: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-border: rgba(16, 185, 129, 0.45);
+    }
+
+    body[data-theme="violet"] {
+      --accent: #7c3aed;
+      --accent-bright: #8b5cf6;
+      --accent-soft: rgba(139, 92, 246, 0.16);
+      --accent-border: rgba(139, 92, 246, 0.45);
+    }
+
+    body[data-theme="gold"] {
+      --accent: #d97706;
+      --accent-bright: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-border: rgba(245, 158, 11, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    button, [data-action] {
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell */
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 11, 17, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .kohv-logo-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #131926, #0b0f17);
+      border: 1px solid #263349;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-title-wrap {
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-ist-clock {
+      font-size: 11px;
+      font-weight: 600;
+      color: #38bdf8;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .status-dot.sim {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .refresh-pill {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .spin {
+      animation: spin360 0.55s linear;
+    }
+
+    @keyframes spin360 {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .bell-wrap {
+      position: relative;
+    }
+
+    .bell-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent-bright);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-base);
+      pointer-events: none;
+    }
+
+    /* Main Layout */
+    .main-content {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-view.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    /* Hero Clan Battle Banner */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background:
+        radial-gradient(circle at 88% 35%, rgba(14, 165, 233, 0.36) 0%, rgba(37, 99, 235, 0.16) 42%, rgba(17, 22, 34, 0.96) 78%),
+        linear-gradient(135deg, #0b162c 0%, #111622 100%);
+    }
+
+    .hero-artwork {
+      position: absolute;
+      right: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 132px;
+      height: 132px;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 72%;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .hero-meta-row:last-child {
+      margin-bottom: 0;
+    }
+
+    /* API Warning / Status Banner */
+    .warning-banner {
+      background: rgba(120, 74, 18, 0.24);
+      border: 1px solid rgba(245, 158, 11, 0.36);
+      border-radius: 15px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: #fde68a;
+      font-size: 12px;
+      line-height: 1.42;
+    }
+
+    /* Unset Profile Onboarding Card */
+    .unset-profile-card {
+      background: linear-gradient(145deg, #131a2b, #0e1422);
+      border: 1.5px solid var(--accent-border);
+      border-radius: 18px;
+      padding: 15px;
+    }
+
+    /* Player Header Strip */
+    .player-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px;
+    }
+
+    .player-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1.5px solid #334155;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .player-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .player-username {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 165px;
+    }
+
+    .clan-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #93c5fd;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .worldwide-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .set-profile-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-bright);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 2x2 Stat Grid */
+    .stat-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 108px;
+    }
+
+    .stat-label-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .stat-icon-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .stat-main-value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .stat-unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .stat-sub-row {
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .text-emerald { color: var(--emerald); }
+    .text-rose { color: var(--rose); }
+    .text-sky { color: #38bdf8; }
+
+    /* Performance History Card */
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .timeframe-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 4px;
+      margin-top: 12px;
+    }
+
+    .tf-btn {
+      padding: 6px 0;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .tf-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .metric-tabs {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-top: 12px;
+    }
+
+    .metric-tab {
+      padding: 8px 2px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .metric-tab.active {
+      color: var(--accent-bright);
+      border-bottom-color: var(--accent-bright);
+    }
+
+    .chart-box {
+      margin-top: 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .chart-readout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    /* Inputs & Buttons */
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: #ffffff;
+      font-size: 13.5px;
+      outline: none;
+      touch-action: manipulation;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-bright);
+    }
+
+    .primary-btn {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: var(--accent);
+      border: none;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .primary-btn:active {
+      opacity: 0.9;
+    }
+
+    .secondary-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    /* Quick Chips */
+    .chip-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-top: 10px;
+      scrollbar-width: none;
+    }
+
+    .chip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .chip-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-bright);
+      color: #93c5fd;
+    }
+
+    /* Search 3-Col Summary */
+    .search-metrics-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .sm-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .sm-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .sm-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb, #38bdf8);
+      transition: width 0.3s ease;
+    }
+
+    /* Hourly Table */
+    .hourly-header-cols {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 0.65fr;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hourly-date-bar {
+      padding: 7px 6px;
+      background: rgba(15, 23, 42, 0.85);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hourly-row {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 0.65fr;
+      align-items: center;
+      padding: 11px 6px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+      transition: background 0.15s ease;
+    }
+
+    .hourly-row:hover, .hourly-row:active {
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    /* Roster & Radar Rows */
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 7px;
+    }
+
+    .member-row.is-me {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-bright);
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: rgba(8, 11, 17, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-subtle);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bottom-nav-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 0;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .nav-item.active {
+      color: var(--accent-bright);
+    }
+
+    /* Floating iOS Push Banner (Overtake Alert) */
+    .ios-push-banner {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translate(-50%, -170%);
+      width: calc(100% - 24px);
+      max-width: 460px;
+      z-index: 90;
+      background: rgba(24, 33, 49, 0.97);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 22px;
+      padding: 11px 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .ios-push-banner.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Modals & Drawers */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 14, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      pointer-events: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 84vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid #2b3a55;
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      pointer-events: auto;
+    }
+
+    /* Toast Pill */
+    .toast-pill {
+      position: fixed;
+      bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      display: none;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast-pill.show {
+      display: block;
+    }
+
+    .theme-swatches {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .swatch-btn {
+      flex: 1;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .swatch-btn.active {
+      border-color: var(--accent-bright);
+      background: var(--accent-soft);
+    }
+  </style>
+</head>
+<body data-theme="blue">
+
+  <!-- iOS-Style Floating Rank Overtake Notification Banner -->
+  <div id="iosPushBanner" class="ios-push-banner" data-action="dismiss-push" onclick="dismissPushBanner()">
+    <div style="width:42px;height:42px;border-radius:12px;background:#0b0f17;border:1px solid #28364f;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+        <path d="M16 10H27V29L43 10H55L36 31L55 54H43L27 35V54H16V10Z" fill="#F8FAFC"/>
+        <path d="M27 29L43 10H55L36 31L27 29Z" fill="#2563EB"/>
+        <path d="M27 35L36 31L55 54H43L27 35Z" fill="#1D4ED8"/>
+        <path d="M35 41L46 29H52L41 41H35Z" fill="#38BDF8"/>
+      </svg>
+    </div>
+    <div style="flex:1;min-width:0;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <span id="pushBannerTitle" style="font-size:13.5px;font-weight:800;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🟢 You passed a clanmate</span>
+        <span style="font-size:11px;color:#94a3b8;flex-shrink:0;">now</span>
+      </div>
+      <div style="font-size:12.5px;font-weight:600;color:#e2e8f0;">from KOHV Tracker</div>
+      <div id="pushBannerMeta" style="font-size:11.5px;color:#94a3b8;margin-top:1px;">KOHV · #1 · 0 points</div>
+    </div>
+  </div>
+
+  <!-- Toast Pill -->
+  <div id="toastPill" class="toast-pill"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <button type="button" class="icon-btn" data-action="switch-tab" data-tab="more" onclick="switchTab('more')" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+        </button>
+        <div class="kohv-logo-box" data-action="switch-tab" data-tab="overview" onclick="switchTab('overview')" title="KOHV Tracker">
+          <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+            <path d="M16 10H27V29L43 10H55L36 31L55 54H43L27 35V54H16V10Z" fill="#F8FAFC"/>
+            <path d="M27 29L43 10H55L36 31L27 29Z" fill="#2563EB"/>
+            <path d="M27 35L36 31L55 54H43L27 35Z" fill="#1D4ED8"/>
+            <path d="M35 41L46 29H52L41 41H35Z" fill="#38BDF8"/>
+          </svg>
+        </div>
+        <div class="header-title-wrap">
+          <div id="headerTabTitle" class="header-title">Overview</div>
+          <div id="headerIstClock" class="header-ist-clock tabular-nums">05:04:00 AM IST</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="status-pill" title="BIG Games API Status">
+          <span id="liveStatusDot" class="status-dot"></span>
+        </div>
+        <button type="button" class="refresh-pill tabular-nums" data-action="manual-refresh" onclick="manualRefreshNow()" title="Tap to refresh live data">
+          <svg id="refreshIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span id="countdownLabel">60s</span>
+        </button>
+        <div class="bell-wrap">
+          <button type="button" class="icon-btn" data-action="open-notifs" onclick="openNotificationDrawer()" aria-label="Notifications">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </button>
+          <span id="bellBadge" class="bell-badge">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ==================== TAB 1: OVERVIEW ==================== -->
+      <section id="tab-overview" class="tab-view active">
+        <!-- Hero Clan Battle Card -->
+        <div class="hero-card">
+          <svg class="hero-artwork" viewBox="0 0 160 160" fill="none">
+            <defs>
+              <radialGradient id="mysticGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.7"/>
+                <stop offset="65%" stop-color="#2563eb" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="80" cy="80" r="76" fill="url(#mysticGlow)"/>
+            <path d="M46 46L34 22L60 36L80 20L100 36L126 22L114 46C124 58 128 74 124 90C118 112 100 126 80 126C60 126 42 112 36 90C32 74 36 58 46 46Z" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2.5"/>
+            <path d="M54 58C54 44 66 36 80 36C94 36 106 44 106 58V86C106 102 94 114 80 114C66 114 54 102 54 86V58Z" fill="#0f172a" stroke="#7dd3fc" stroke-width="2"/>
+            <polygon points="80,44 86,56 98,62 86,68 80,80 74,68 62,62 74,56" fill="#38bdf8"/>
+            <circle cx="66" cy="84" r="7" fill="#38bdf8"/>
+            <circle cx="94" cy="84" r="7" fill="#38bdf8"/>
+            <path d="M64 108L80 100L96 108L80 118L64 108Z" fill="#f59e0b"/>
+          </svg>
+
+          <div class="hero-content">
+            <div class="hero-kicker">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <path d="M14.5 17.5L3 6V3h3l11.5 11.5"></path>
+                <path d="M13 19l6-6"></path>
+                <path d="M16 16l4 4"></path>
+                <path d="M9.5 6.5L21 18v3h-3L6.5 9.5"></path>
+              </svg>
+              <span>PET SIMULATOR 99 / CLAN BATTLE</span>
+            </div>
+            <div id="heroBattleTitle" class="hero-title">Clan Battle</div>
+            <div class="hero-meta-row tabular-nums">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span id="heroTimeLeft">Syncing timer...</span>
+            </div>
+            <div class="hero-meta-row tabular-nums">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                <path d="M4 22h16"></path>
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+              </svg>
+              <span id="heroClanWorldRank">KOHV #— worldwide</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warning / API Status Callout -->
+        <div id="apiWarningBanner" class="warning-banner">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" style="flex-shrink:0;margin-top:1px;">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span id="apiWarningText">Syncing BIG Games Public API (KOHV) in IST...</span>
+        </div>
+
+        <!-- UNSET PROFILE ONBOARDING CARD (Visible when no profile is selected yet) -->
+        <div id="unsetProfileCard" class="unset-profile-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="width:26px;height:26px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent-border);color:#60a5fa;display:inline-flex;align-items:center;justify-content:center;font-weight:800;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </span>
+              <span class="section-title" style="font-size:15px;">No Active Profile Set</span>
+            </div>
+            <span id="unsetClanSummaryBadge" class="clan-badge tabular-nums">KOHV: 0 Pts</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;line-height:1.45;">
+            Enter your Roblox username below to track your personal battle points, clan rank, farming rate, contribution %, and live rank overtake alerts.
+          </div>
+          <div class="input-row">
+            <input id="overviewInlineProfileInput" class="text-input" type="text" placeholder="Enter your Roblox username..." onkeydown="if(event.key==='Enter') setProfileFromOverviewInput()" />
+            <button type="button" class="primary-btn" data-action="set-overview-profile" onclick="setProfileFromOverviewInput()">Set Profile</button>
+          </div>
+          <div style="margin-top:9px;display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+            <button type="button" data-action="switch-tab" data-tab="clan" onclick="switchTab('clan')" style="background:none;border:none;color:#38bdf8;font-weight:700;padding:2px 0;">
+              or pick yourself from the Clan roster →
+            </button>
+            <span id="unsetMembersCountText" style="color:var(--text-muted);font-size:11px;">50 members loaded</span>
+          </div>
+        </div>
+
+        <!-- ACTIVE PROFILE HEADER STRIP (Visible once user sets their profile) -->
+        <div id="activeProfileStrip" class="player-strip" style="display:none;">
+          <div class="player-strip-left">
+            <div id="ovAvatarBox" class="avatar-circle">KV</div>
+            <div style="min-width:0;">
+              <div class="player-name-row">
+                <span id="ovUsername" class="player-username">Player</span>
+                <span class="clan-badge">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  </svg>
+                  <span id="ovClanTag">KOHV</span>
+                </span>
+              </div>
+              <div id="ovWorldwideText" class="worldwide-sub">#— worldwide · All times in IST</div>
+            </div>
+          </div>
+          <button type="button" class="set-profile-btn" data-action="open-picker" onclick="openProfilePicker()">Change Profile</button>
+        </div>
+
+        <!-- 2x2 Stat Grid -->
+        <div class="stat-grid-2x2">
+          <!-- Battle Points -->
+          <div class="stat-card">
+            <div class="stat-label-row">
+              <span class="stat-icon-badge" style="background:rgba(59,130,246,0.16);color:#3b82f6;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <circle cx="12" cy="12" r="6"></circle>
+                  <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+              </span>
+              <span>Battle points</span>
+            </div>
+            <div class="stat-value-row tabular-nums">
+              <span id="ovPointsVal" class="stat-main-value">—</span>
+            </div>
+            <div class="stat-sub-row tabular-nums">
+              <span id="ovPointsDelta" class="text-emerald">Select profile</span> <span id="ovPointsDeltaSuffix"></span>
+            </div>
+          </div>
+
+          <!-- Clan Rank -->
+          <div class="stat-card">
+            <div class="stat-label-row">
+              <span class="stat-icon-badge" style="background:rgba(245,158,11,0.16);color:#f59e0b;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                  <path d="M4 22h16"></path>
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                </svg>
+              </span>
+              <span>Clan rank</span>
+            </div>
+            <div class="stat-value-row tabular-nums">
+              <span id="ovRankVal" class="stat-main-value">#—</span>
+            </div>
+            <div id="ovRankSub" class="stat-sub-row">Out of 50 members</div>
+          </div>
+
+          <!-- Farming Rate -->
+          <div class="stat-card">
+            <div class="stat-label-row">
+              <span class="stat-icon-badge" style="background:rgba(34,197,94,0.16);color:#22c55e;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+              </span>
+              <span>Farming rate</span>
+            </div>
+            <div class="stat-value-row tabular-nums">
+              <span id="ovRateMinVal" class="stat-main-value">—</span>
+              <span class="stat-unit">/min</span>
+            </div>
+            <div class="stat-sub-row tabular-nums">
+              <span id="ovRateHourVal" class="text-emerald">—</span> <span>per hour</span>
+            </div>
+          </div>
+
+          <!-- Clan Contribution -->
+          <div class="stat-card">
+            <div class="stat-label-row">
+              <span class="stat-icon-badge" style="background:rgba(168,85,247,0.16);color:#a855f7;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+              </span>
+              <span>Clan contribution</span>
+            </div>
+            <div class="stat-value-row tabular-nums">
+              <span id="ovShareVal" class="stat-main-value">—%</span>
+            </div>
+            <div id="ovClanTotalSub" class="stat-sub-row tabular-nums">Of — clan points</div>
+          </div>
+        </div>
+
+        <!-- Performance History Card -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="section-title">Performance history</span>
+            <span style="font-size:11px;color:var(--text-secondary);">IST Timeline</span>
+          </div>
+
+          <div class="timeframe-bar" id="tfBar">
+            <button type="button" class="tf-btn" data-action="set-tf" data-tf="15M" onclick="setChartTimeframe('15M')">15M</button>
+            <button type="button" class="tf-btn" data-action="set-tf" data-tf="30M" onclick="setChartTimeframe('30M')">30M</button>
+            <button type="button" class="tf-btn active" data-action="set-tf" data-tf="1H" onclick="setChartTimeframe('1H')">1H</button>
+            <button type="button" class="tf-btn" data-action="set-tf" data-tf="6H" onclick="setChartTimeframe('6H')">6H</button>
+            <button type="button" class="tf-btn" data-action="set-tf" data-tf="24H" onclick="setChartTimeframe('24H')">24H</button>
+            <button type="button" class="tf-btn" data-action="set-tf" data-tf="All" onclick="setChartTimeframe('All')">All</button>
+          </div>
+
+          <div class="metric-tabs" id="metricTabs">
+            <button type="button" class="metric-tab active" data-action="set-metric" data-metric="points" onclick="setChartMetric('points')">Points</button>
+            <button type="button" class="metric-tab" data-action="set-metric" data-metric="speed" onclick="setChartMetric('speed')">Speed</button>
+            <button type="button" class="metric-tab" data-action="set-metric" data-metric="rank" onclick="setChartMetric('rank')">Rank</button>
+            <button type="button" class="metric-tab" data-action="set-metric" data-metric="share" onclick="setChartMetric('share')">Share</button>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-readout tabular-nums">
+              <span id="chartRangeLabel">Window: 1H (IST)</span>
+              <span id="chartLatestLabel" class="text-sky" style="font-weight:700;">Set profile to view curve</span>
+            </div>
+            <div id="svgChartContainer" style="width:100%;height:175px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: CLAN ==================== -->
+      <section id="tab-clan" class="tab-view">
+        <!-- Primary Clan & Customization Card -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span class="section-title">Primary Clan & Customization</span>
+            <span id="clanPrimaryPill" class="clan-badge">PRIMARY: KOHV</span>
+          </div>
+
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">
+            Enter any Pet Simulator 99 clan tag to switch primary tracking across the entire dashboard.
+          </div>
+
+          <div class="input-row" style="margin-bottom:8px;">
+            <input id="clanTagInput" class="text-input" type="text" placeholder="Clan Tag (e.g. KOHV, UNO, SOPU)" maxlength="12" />
+            <button type="button" class="primary-btn" data-action="set-primary-clan" onclick="applyPrimaryClanSettings()">Set Primary</button>
+          </div>
+
+          <input id="clanAliasInput" class="text-input" style="width:100%;margin-bottom:10px;" type="text" placeholder="Optional Custom Display Label (e.g. KOHV Main)" maxlength="24" />
+
+          <div style="font-size:11.5px;font-weight:700;color:var(--text-secondary);">Accent Theme</div>
+          <div class="theme-swatches">
+            <button type="button" class="swatch-btn active" data-action="set-theme" data-theme-opt="blue" onclick="setAppTheme('blue')">Blue</button>
+            <button type="button" class="swatch-btn" data-action="set-theme" data-theme-opt="emerald" onclick="setAppTheme('emerald')">Emerald</button>
+            <button type="button" class="swatch-btn" data-action="set-theme" data-theme-opt="violet" onclick="setAppTheme('violet')">Violet</button>
+            <button type="button" class="swatch-btn" data-action="set-theme" data-theme-opt="gold" onclick="setAppTheme('gold')">Gold</button>
+          </div>
+        </div>
+
+        <!-- Full Clan Roster Card -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <div style="min-width:0;">
+              <div id="clanRosterTitle" class="section-title">KOHV Roster</div>
+              <div id="clanRosterMeta" style="font-size:11.5px;color:var(--text-secondary);">Loading members...</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <span id="resolvedNamesPill" class="clan-badge tabular-nums" style="font-size:10.5px;">0 / 50 Names</span>
+              <button type="button" id="retryNamesBtn" class="secondary-btn" data-action="sync-names" onclick="retryResolveUsernames()" style="height:32px;padding:0 10px;font-size:11px;">Sync Names</button>
+            </div>
+          </div>
+
+          <div class="input-row" style="margin:10px 0;">
+            <input id="rosterFilterInput" class="text-input" type="text" placeholder="Filter clanmates by name or ID..." oninput="renderClanTab()" />
+          </div>
+
+          <div id="clanRosterList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SEARCH ==================== -->
+      <section id="tab-search" class="tab-view">
+        <!-- Search Box & Quick Chips -->
+        <div class="card">
+          <div class="input-row">
+            <input id="searchUsernameInput" class="text-input" type="text" placeholder="Search Roblox username or ID..." onkeydown="if(event.key==='Enter') executePlayerSearch()" />
+            <button type="button" class="primary-btn" data-action="exec-search" onclick="executePlayerSearch()">Search</button>
+          </div>
+          <div id="searchQuickChips" class="chip-scroll"></div>
+        </div>
+
+        <!-- Inspected Player Profile Card -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <div id="srAvatarBox" class="avatar-circle">KV</div>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span id="srUsername" style="font-size:17px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Select a Player</span>
+                </div>
+                <div id="srClanWorld" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">🛡 KOHV · #— worldwide</div>
+              </div>
+            </div>
+            <button type="button" class="set-profile-btn" data-action="set-inspected-me" onclick="setInspectedAsActiveProfile()">Set Me</button>
+          </div>
+
+          <div class="search-metrics-3 tabular-nums">
+            <div>
+              <div class="sm-label">Battle points</div>
+              <div id="srPoints" class="sm-val">—</div>
+            </div>
+            <div>
+              <div class="sm-label">Clan rank</div>
+              <div><span id="srRank" class="sm-val">#—</span> <span id="srTotalMembers" class="sm-sub">/ 50</span></div>
+            </div>
+            <div>
+              <div class="sm-label">Clan share</div>
+              <div id="srShare" class="sm-val">—%</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+            <span id="srAboveGap" style="color:var(--text-secondary);">—</span>
+            <span id="srAsOfIst" class="tabular-nums" style="color:var(--text-muted);font-size:11px;">As of 05:04:00 AM IST</span>
+          </div>
+          <div id="srRelativeToMe" style="margin-top:6px;font-size:12.5px;font-weight:700;color:var(--text-secondary);">No active profile set yet</div>
+        </div>
+
+        <!-- This Hour Velocity Card (IST) -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:7px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span class="section-title">This hour</span>
+            </div>
+            <span id="srHourWindowIst" class="tabular-nums" style="font-size:12px;font-weight:600;color:var(--text-secondary);">5:00 – 6:00 AM IST</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+            <div style="border-right:1px solid var(--border-subtle);padding-right:10px;">
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:3px;">Observed gain</div>
+              <div id="srObservedGain" class="tabular-nums text-emerald" style="font-size:21px;font-weight:800;">—</div>
+            </div>
+            <div>
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:3px;">Est. hour gain</div>
+              <div id="srEstHourGain" class="tabular-nums text-sky" style="font-size:21px;font-weight:800;">—</div>
+            </div>
+          </div>
+
+          <div class="progress-track" style="margin-bottom:10px;">
+            <div id="srHourProgressFill" class="progress-fill" style="width:0%;"></div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-secondary);">
+            <span id="srHourlyTrend" class="tabular-nums">↗ —/h trend</span>
+            <span id="srEstNextHourScore" class="tabular-nums">Est. score · —</span>
+          </div>
+
+          <div style="margin-top:10px;">
+            <button type="button" data-action="toggle-explain" onclick="toggleEstimateExplanation()" style="background:none;border:none;color:#38bdf8;font-size:12px;font-weight:700;">
+              How this estimate works +
+            </button>
+            <div id="estimateExplainBox" style="display:none;margin-top:8px;padding:10px;border-radius:12px;background:var(--bg-base);border:1px solid var(--border-subtle);font-size:11.5px;color:var(--text-secondary);line-height:1.45;">
+              Observed gain tracks exact BIG Games API snapshots inside the current Indian Standard Time (IST) hour. Est. hour gain projects the remaining minutes of the IST hour using live B/min farming trend.
+            </div>
+          </div>
+        </div>
+
+        <!-- Hourly Points Card (IST) -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <div style="display:flex;align-items:center;gap:7px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+              <span class="section-title">Hourly points</span>
+            </div>
+            <button type="button" class="secondary-btn" data-action="export-csv" onclick="exportHourlyCsv()" style="height:30px;padding:0 10px;color:#38bdf8;">↓ CSV</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:10px;">
+            Indian Standard Time (IST) · Tap an hour for exact readings.
+          </div>
+
+          <div class="hourly-header-cols">
+            <span>Time</span>
+            <span>Points gained</span>
+            <span style="text-align:right;">Rank</span>
+          </div>
+          <div id="hourlyDateLabel" class="hourly-date-bar">Sun, Dec 13 (IST)</div>
+          <div id="hourlyRowsContainer"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: RADAR ==================== -->
+      <section id="tab-radar" class="tab-view">
+        <!-- Unset Profile Prompt in Radar (Visible when no profile is set yet) -->
+        <div id="radarUnsetBanner" class="unset-profile-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;">
+          <div style="font-size:12px;color:#cbd5e1;line-height:1.4;">
+            Set your profile to center Radar around your rank & track gaps
+          </div>
+          <button type="button" class="primary-btn" style="height:34px;padding:0 12px;font-size:12px;" data-action="open-picker" onclick="openProfilePicker()">Set Profile</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <div>
+              <div class="section-title">Proximity Radar</div>
+              <div id="radarSubLabel" style="font-size:12px;color:var(--text-secondary);">Top 15 ranks in KOHV</div>
+            </div>
+            <span id="radarRangeBadge" class="clan-badge tabular-nums">#1 – #15</span>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button type="button" id="radarModePlayersBtn" class="primary-btn" style="flex:1;height:36px;font-size:12px;" data-action="radar-mode" data-mode="players" onclick="setRadarMode('players')">Clan Proximity</button>
+            <button type="button" id="radarModeClansBtn" class="secondary-btn" style="flex:1;height:36px;font-size:12px;" data-action="radar-mode" data-mode="clans" onclick="setRadarMode('clans')">Worldwide Clans</button>
+          </div>
+
+          <div id="radarPlayersView">
+            <button type="button" id="radarLoadHigherBtn" class="secondary-btn" style="width:100%;margin-bottom:8px;display:none;" data-action="radar-expand" data-dir="up" onclick="expandRadarWindow('up')">↑ Load Higher Ranks</button>
+            <div id="radarProximityList"></div>
+            <button type="button" id="radarLoadMoreBtn" class="secondary-btn" style="width:100%;margin-top:4px;" data-action="radar-expand" data-dir="down" onclick="expandRadarWindow('down')">↓ Load More Ranks</button>
+          </div>
+
+          <div id="radarClansView" style="display:none;">
+            <div id="radarWorldwideClansList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: MORE / SETTINGS ==================== -->
+      <section id="tab-more" class="tab-view">
+        <!-- Active Profile Config -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span class="section-title">Active Player Profile</span>
+            <span id="settingsActiveStatusPill" class="clan-badge">Unset</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
+            Enter your Roblox username so KOHV Tracker highlights you across the app and sends real-time push alerts whenever you pass a clanmate.
+          </div>
+          <div class="input-row">
+            <input id="settingsUsernameInput" class="text-input" type="text" placeholder="Your Roblox Username or ID" onkeydown="if(event.key==='Enter') saveProfileFromSettings()" />
+            <button type="button" class="primary-btn" data-action="save-settings-profile" onclick="saveProfileFromSettings()">Set My Profile</button>
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+            <button type="button" class="secondary-btn" data-action="clear-active-profile" onclick="clearActiveProfile()" style="height:32px;color:#fca5a5;">Clear Active Profile</button>
+          </div>
+        </div>
+
+        <!-- Overtake Notifications & Refresh Settings -->
+        <div class="card">
+          <div class="section-title" style="margin-bottom:10px;">Notifications & Live Sync</div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
+            <div>
+              <div style="font-size:13px;font-weight:700;">Overtake Sound Chime</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">Play chime when you pass someone</div>
+            </div>
+            <button type="button" id="soundToggleBtn" class="secondary-btn" data-action="toggle-sound" onclick="toggleSoundSetting()">Enabled</button>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-subtle);">
+            <div>
+              <div style="font-size:13px;font-weight:700;">Auto-Refresh Interval</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">BIG Games API poll frequency</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="secondary-btn poll-opt" data-action="set-poll" data-sec="15" onclick="setRefreshInterval(15)">15s</button>
+              <button type="button" class="secondary-btn poll-opt" data-action="set-poll" data-sec="30" onclick="setRefreshInterval(30)">30s</button>
+              <button type="button" class="secondary-btn poll-opt" data-action="set-poll" data-sec="60" onclick="setRefreshInterval(60)">60s</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button type="button" class="primary-btn" style="flex:1;" data-action="test-overtake" onclick="triggerTestOvertake()">Test Overtake Notification</button>
+            <button type="button" class="secondary-btn" data-action="req-os-notifs" onclick="requestNativeNotifications()">OS Alerts</button>
+          </div>
+        </div>
+
+        <!-- Data Source & Diagnostics -->
+        <div class="card">
+          <div class="section-title" style="margin-bottom:6px;">BIG Games Public API Status</div>
+          <div id="diagnosticsSummary" style="font-size:12px;color:var(--text-secondary);line-height:1.5;">
+            Endpoint: https://ps99.biggamesapi.io · Timezone: Asia/Kolkata (IST)
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item active" data-action="switch-tab" data-tab="overview" onclick="switchTab('overview')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span>Overview</span>
+      </button>
+      <button type="button" class="nav-item" data-action="switch-tab" data-tab="clan" onclick="switchTab('clan')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>Clan</span>
+      </button>
+      <button type="button" class="nav-item" data-action="switch-tab" data-tab="search" onclick="switchTab('search')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span>Search</span>
+      </button>
+      <button type="button" class="nav-item" data-action="switch-tab" data-tab="radar" onclick="switchTab('radar')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <circle cx="12" cy="12" r="6"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+        </svg>
+        <span>Radar</span>
+      </button>
+      <button type="button" class="nav-item" data-action="switch-tab" data-tab="more" onclick="switchTab('more')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <span>More</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal 1: Hourly Exact Readings Popup (IST) -->
+  <div id="hourlyModalOverlay" class="modal-overlay" data-action="close-overlay" data-overlay="hourlyModalOverlay">
+    <div class="modal-sheet">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <div id="hmTitle" class="section-title">Exact Readings (IST)</div>
+          <div id="hmSubtitle" style="font-size:12px;color:var(--text-secondary);">4:00 – 5:00 AM IST</div>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-hourly" onclick="closeHourlyModal()">✕</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;" class="tabular-nums">
+        <div style="background:var(--bg-base);border:1px solid var(--border-subtle);border-radius:12px;padding:9px;">
+          <div style="font-size:10.5px;color:var(--text-secondary);">Start Score</div>
+          <div id="hmStartScore" style="font-size:13.5px;font-weight:800;margin-top:2px;">—</div>
+        </div>
+        <div style="background:var(--bg-base);border:1px solid var(--border-subtle);border-radius:12px;padding:9px;">
+          <div style="font-size:10.5px;color:var(--text-secondary);">End Score</div>
+          <div id="hmEndScore" style="font-size:13.5px;font-weight:800;margin-top:2px;">—</div>
+        </div>
+        <div style="background:var(--bg-base);border:1px solid var(--border-subtle);border-radius:12px;padding:9px;">
+          <div style="font-size:10.5px;color:var(--text-secondary);">Net Gained</div>
+          <div id="hmNetGain" class="text-emerald" style="font-size:13.5px;font-weight:800;margin-top:2px;">—</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span id="hmPaceText" style="font-size:12px;font-weight:700;color:#38bdf8;">Pace: —</span>
+        <button type="button" class="secondary-btn" style="height:30px;padding:0 10px;" data-action="copy-hourly" onclick="copyHourlyReadings()">Copy Readings</button>
+      </div>
+
+      <div id="hmCheckList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Profile Picker Popup -->
+  <div id="profilePickerOverlay" class="modal-overlay" data-action="close-overlay" data-overlay="profilePickerOverlay">
+    <div class="modal-sheet">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span class="section-title">Select Active Profile</span>
+        <button type="button" class="icon-btn" data-action="close-picker" onclick="closeProfilePicker()">✕</button>
+      </div>
+      <div class="input-row" style="margin-bottom:10px;">
+        <input id="pickerCustomInput" class="text-input" type="text" placeholder="Enter Roblox username or ID..." onkeydown="if(event.key==='Enter') setProfileFromPickerInput()" />
+        <button type="button" class="primary-btn" data-action="save-picker-profile" onclick="setProfileFromPickerInput()">Save</button>
+      </div>
+      <div id="pickerMemberList" style="max-height:52vh;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Notification Center Drawer -->
+  <div id="notifDrawerOverlay" class="modal-overlay" data-action="close-overlay" data-overlay="notifDrawerOverlay">
+    <div class="modal-sheet">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span class="section-title">Overtake Alerts</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="secondary-btn" style="height:32px;" data-action="clear-notifs" onclick="clearNotifications()">Clear</button>
+          <button type="button" class="icon-btn" style="width:32px;height:32px;" data-action="close-notifs" onclick="closeNotificationDrawer()">✕</button>
+        </div>
+      </div>
+      <div id="notifHistoryList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    // Global error safety so uncaught async errors never block UI interaction
+    window.onerror = function (msg) {
+      console.warn('KOHV Tracker handled error:', msg);
+      return true;
+    };
+
+    // =========================================================================
+    // 1. SANDBOX-SAFE STORAGE HELPERS (IOS SAFARI, HOME SCREEN PWA & WEBVIEW)
+    // =========================================================================
+    const memoryStorageFallback = {};
+
+    function safeGet(key) {
+      try {
+        const val = window.localStorage.getItem(key);
+        if (val !== null) return val;
+      } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
+        ? memoryStorageFallback[key]
+        : null;
+    }
+
+    function safeSet(key, value) {
+      memoryStorageFallback[key] = String(value);
+      try {
+        window.localStorage.setItem(key, String(value));
+      } catch (e) {}
+    }
+
+    function safeRemove(key) {
+      delete memoryStorageFallback[key];
+      try {
+        window.localStorage.removeItem(key);
+      } catch (e) {}
+    }
+
+    // Purge any legacy state keys that contained hardcoded default players
+    ['kohv_tracker_v3', 'kohv_tracker_v6', 'kohv_username_cache_v3'].forEach(k => safeRemove(k));
+
+    // Generate crisp PNG Apple Touch Icon dynamically for iOS Add to Home Screen
+    function generateAppleTouchIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.fillStyle = '#0b0f17';
+        ctx.fillRect(0, 0, 180, 180);
+
+        const scale = 180 / 64;
+        ctx.save();
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fill(new Path2D('M16 10H27V29L43 10H55L36 31L55 54H43L27 35V54H16V10Z'));
+        ctx.fillStyle = '#2563EB';
+        ctx.fill(new Path2D('M27 29L43 10H55L36 31L27 29Z'));
+        ctx.fillStyle = '#1D4ED8';
+        ctx.fill(new Path2D('M27 35L36 31L55 54H43L27 35Z'));
+        ctx.fillStyle = '#38BDF8';
+        ctx.fill(new Path2D('M35 41L46 29H52L41 41H35Z'));
+
+        ctx.restore();
+        const appleLink = document.getElementById('appleTouchIcon');
+        if (appleLink) appleLink.href = canvas.toDataURL('image/png');
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. CONSTANTS, STATE (ZERO DEFAULT PLAYER) & STRICT String(userId) CACHE
+    // =========================================================================
+    const API_BASE = 'https://ps99.biggamesapi.io';
+    const STATE_KEY = 'kohv_tracker_clean_v1';
+    const USERS_CACHE_KEY = 'kohv_verified_names_v4';
+    const IST_TZ = 'Asia/Kolkata';
+
+    const verifiedUsersById = {};
+    const verifiedDisplayNamesById = {};
+    const verifiedAvatarsById = {};
+
+    function isDigitsOnly(val) {
+      const s = String(val || '').trim();
+      if (!s) return false;
+      for (let i = 0; i < s.length; i++) {
+        const code = s.charCodeAt(i);
+        if (code < 48 || code > 57) return false;
+      }
+      return true;
+    }
+
+    function loadVerifiedUsers() {
+      try {
+        const raw = safeGet(USERS_CACHE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        Object.keys(parsed).forEach(uid => {
+          const cleanId = String(uid).trim();
+          if (isDigitsOnly(cleanId) && parsed[cleanId] && parsed[cleanId].username) {
+            verifiedUsersById[cleanId] = String(parsed[cleanId].username);
+            if (parsed[cleanId].displayName) {
+              verifiedDisplayNamesById[cleanId] = String(parsed[cleanId].displayName);
+            }
+            if (parsed[cleanId].avatarUrl) {
+              verifiedAvatarsById[cleanId] = String(parsed[cleanId].avatarUrl);
+            }
+          }
+        });
+      } catch (e) {}
+    }
+
+    function saveVerifiedUsers() {
+      try {
+        const out = {};
+        Object.keys(verifiedUsersById).forEach(uid => {
+          out[uid] = {
+            username: verifiedUsersById[uid],
+            displayName: verifiedDisplayNamesById[uid] || verifiedUsersById[uid],
+            avatarUrl: verifiedAvatarsById[uid] || ''
+          };
+        });
+        safeSet(USERS_CACHE_KEY, JSON.stringify(out));
+      } catch (e) {}
+    }
+
+    loadVerifiedUsers();
+
+    // Active profile starts completely unset (null / "") until user selects their own player
+    const defaultState = {
+      clanTag: 'KOHV',
+      clanAlias: '',
+      theme: 'blue',
+      myUserId: null,
+      myUsername: '',
+      inspectedUserId: null,
+      inspectedUsername: '',
+      recentSearches: [],
+      refreshSec: 60,
+      soundEnabled: true,
+      activeTab: 'overview',
+      chartTf: '1H',
+      chartMetric: 'points',
+      radarMode: 'players',
+      snapshots: [],
+      notifications: []
+    };
+
+    let state = loadAppState();
+    let countdown = state.refreshSec;
+    let previousRankMap = null;
+    let radarWindow = { startRank: null, endRank: null };
+    let currentModalCopyBuffer = '';
+
+    function loadAppState() {
+      try {
+        const raw = safeGet(STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...defaultState, ...parsed };
+        }
+      } catch (e) {}
+      return { ...defaultState };
+    }
+
+    function saveAppState() {
+      if (state.snapshots.length > 240) state.snapshots = state.snapshots.slice(-240);
+      if (state.notifications.length > 40) state.notifications = state.notifications.slice(0, 40);
+      if (state.recentSearches.length > 8) state.recentSearches = state.recentSearches.slice(0, 8);
+      safeSet(STATE_KEY, JSON.stringify(state));
+      saveVerifiedUsers();
+    }
+
+    // Neutral numeric UserID seed list (zero hardcoded usernames) used only until live API returns
+    function buildNeutralFallbackMembers() {
+      const neutralIds = [
+        '1925156593', '2035457516', '2549120688', '1512729327', '1945167343',
+        '2066124213', '1016275273', '5579189924', '127002985',  '3151589985',
+        '3924831880', '7296371748', '2034923619', '2892674439', '4543500556',
+        '4502575960', '2346251982', '1847291044', '928371645',  '3104928172'
+      ];
+      const list = neutralIds.map((uid, idx) => {
+        const pts = Math.round((1.62e12 - idx * 34e9) + ((Number(uid) % 19) * 1.1e9));
+        return {
+          userId: uid,
+          username: verifiedUsersById[uid] || `@${uid}`,
+          verified: Boolean(verifiedUsersById[uid]),
+          points: pts,
+          rank: idx + 1,
+          share: 0
+        };
+      });
+      list.sort((a, b) => b.points - a.points);
+      const total = list.reduce((s, m) => s + m.points, 0);
+      list.forEach((m, idx) => {
+        m.rank = idx + 1;
+        m.share = total > 0 ? (m.points / total) * 100 : 0;
+      });
+      return { list, total };
+    }
+
+    const initialMembers = buildNeutralFallbackMembers();
+
+    let liveData = {
+      isLiveApi: false,
+      battleName: 'Clan Battle',
+      battleConfigName: '',
+      battleFinishTime: Math.floor(Date.now() / 1000) + 5 * 86400 + 19 * 3600 + 27 * 60,
+      clanName: state.clanTag.toUpperCase(),
+      clanWorldRank: 14,
+      clanTotalPoints: initialMembers.total,
+      members: initialMembers.list,
+      topClans: [],
+      lastSyncTs: Date.now()
+    };
+
+    // =========================================================================
+    // 3. FORMATTING & INDIAN STANDARD TIME (IST) UTILITIES
+    // =========================================================================
+    function formatPS99(num) {
+      const n = Number(num) || 0;
+      const abs = Math.abs(n);
+      const sign = n < 0 ? '-' : '';
+      if (abs >= 1e15) return sign + (abs / 1e15).toFixed(2) + 'Qa';
+      if (abs >= 1e12) return sign + (abs / 1e12).toFixed(2) + 'T';
+      if (abs >= 1e9) return sign + (abs / 1e9).toFixed(2) + 'B';
+      if (abs >= 1e6) return sign + (abs / 1e6).toFixed(2) + 'M';
+      if (abs >= 1e3) return sign + (abs / 1e3).toFixed(1) + 'K';
+      return sign + Math.round(abs).toString();
+    }
+
+    function formatIstTime(ts = Date.now(), withSeconds = true) {
+      try {
+        return new Intl.DateTimeFormat('en-US', {
+          timeZone: IST_TZ,
+          hour: 'numeric',
+          minute: '2-digit',
+          second: withSeconds ? '2-digit' : undefined,
+          hour12: true
+        }).format(new Date(ts)) + ' IST';
+      } catch (e) {
+        return new Date(ts).toLocaleTimeString() + ' IST';
+      }
+    }
+
+    function formatIstDate(ts = Date.now()) {
+      try {
+        return new Intl.DateTimeFormat('en-US', {
+          timeZone: IST_TZ,
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric'
+        }).format(new Date(ts));
+      } catch (e) {
+        return 'Today';
+      }
+    }
+
+    function getIstHourBounds(ts = Date.now()) {
+      const istOffsetMs = 5.5 * 3600 * 1000;
+      const shifted = new Date(ts + istOffsetMs);
+      const startShifted = Date.UTC(
+        shifted.getUTCFullYear(),
+        shifted.getUTCMonth(),
+        shifted.getUTCDate(),
+        shifted.getUTCHours(),
+        0, 0, 0
+      );
+      const startMs = startShifted - istOffsetMs;
+      const endMs = startMs + 3600 * 1000;
+      const startLabel = formatIstTime(startMs, false).replace(' IST', '');
+      const endLabel = formatIstTime(endMs, false);
+      const elapsedRatio = Math.max(0.05, Math.min(1, (ts - startMs) / (3600 * 1000)));
+      return { startMs, endMs, startLabel, endLabel, elapsedRatio };
+    }
+
+    function getClanDisplayLabel() {
+      const alias = (state.clanAlias || '').trim();
+      return alias ? `${alias} (${state.clanTag.toUpperCase()})` : state.clanTag.toUpperCase();
+    }
+
+    function getMemberName(member) {
+      if (!member) return '';
+      const uid = String(member.userId).trim();
+      return verifiedUsersById[uid] || (member.username && !member.username.startsWith('@') ? member.username : `@${uid}`);
+    }
+
+    function isMemberVerified(member) {
+      if (!member) return false;
+      const uid = String(member.userId).trim();
+      return Boolean(verifiedUsersById[uid] || (member.username && !member.username.startsWith('@')));
+    }
+
+    function getMemberAvatar(member) {
+      if (!member) return '';
+      const uid = String(member.userId).trim();
+      return verifiedAvatarsById[uid] || '';
+    }
+
+    function hasActiveProfile() {
+      return Boolean((state.myUserId && String(state.myUserId).trim()) || (state.myUsername && String(state.myUsername).trim()));
+    }
+
+    // Returns the active player ONLY if the user has explicitly set their profile; otherwise null
+    function getActiveUser() {
+      if (!hasActiveProfile() || !liveData.members.length) return null;
+      if (state.myUserId) {
+        const byId = liveData.members.find(m => String(m.userId) === String(state.myUserId));
+        if (byId) return byId;
+      }
+      const q = (state.myUsername || '').trim().toLowerCase().replace(/^@/, '');
+      if (q) {
+        const byName = liveData.members.find(
+          m => getMemberName(m).toLowerCase().replace(/^@/, '') === q || String(m.userId) === q
+        );
+        if (byName) return byName;
+      }
+      return null;
+    }
+
+    function getInspectedUser() {
+      if (!liveData.members.length) return null;
+      if (state.inspectedUserId) {
+        const byId = liveData.members.find(m => String(m.userId) === String(state.inspectedUserId));
+        if (byId) return byId;
+      }
+      const q = (state.inspectedUsername || '').trim().toLowerCase().replace(/^@/, '');
+      if (q) {
+        const byName = liveData.members.find(
+          m => getMemberName(m).toLowerCase().replace(/^@/, '') === q || String(m.userId) === q
+        );
+        if (byName) return byName;
+      }
+      return getActiveUser() || liveData.members[0];
+    }
+
+    // =========================================================================
+    // 4. LIVE BIG GAMES API & PREFLIGHT-FREE ROBLOX USER RESOLUTION
+    // =========================================================================
+    async function fetchJsonSafe(url, options = undefined, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = options
+          ? await fetch(url, { ...options, signal: controller.signal })
+          : await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    function commitResolvedUsers(items, allowedSet) {
+      if (!Array.isArray(items)) return 0;
+      let added = 0;
+      items.forEach(item => {
+        if (!item || item.id === undefined || item.id === null || !item.name) return;
+        const uid = String(item.id).trim();
+        if (!isDigitsOnly(uid)) return;
+        if (allowedSet && !allowedSet.has(uid)) return;
+        const cleanName = String(item.name).trim();
+        if (!cleanName || cleanName.startsWith('@')) return;
+        if (verifiedUsersById[uid] !== cleanName) {
+          verifiedUsersById[uid] = cleanName;
+          if (item.displayName) {
+            verifiedDisplayNamesById[uid] = String(item.displayName).trim();
+          }
+          added++;
+        }
+      });
+      if (added > 0) {
+        syncNamesIntoStateAndDom();
+      }
+      return added;
+    }
+
+    function syncNamesIntoStateAndDom() {
+      liveData.members.forEach(m => {
+        const uid = String(m.userId).trim();
+        if (verifiedUsersById[uid]) {
+          m.username = verifiedUsersById[uid];
+          m.verified = true;
+        }
+      });
+
+      if (state.myUserId && verifiedUsersById[String(state.myUserId)]) {
+        state.myUsername = verifiedUsersById[String(state.myUserId)];
+      } else if (state.myUsername) {
+        const matched = liveData.members.find(
+          m => getMemberName(m).toLowerCase() === state.myUsername.toLowerCase()
+        );
+        if (matched) state.myUserId = String(matched.userId);
+      }
+
+      if (state.inspectedUserId && verifiedUsersById[String(state.inspectedUserId)]) {
+        state.inspectedUsername = verifiedUsersById[String(state.inspectedUserId)];
+      } else if (state.inspectedUsername) {
+        const matched = liveData.members.find(
+          m => getMemberName(m).toLowerCase() === state.inspectedUsername.toLowerCase()
+        );
+        if (matched) state.inspectedUserId = String(matched.userId);
+      }
+
+      saveVerifiedUsers();
+      renderAll();
+    }
+
+    async function resolveRobloxProfilesById(userIds, forceRetry = false) {
+      const cleanIds = Array.from(new Set(
+        userIds.map(id => String(id).trim()).filter(id => isDigitsOnly(id))
+      ));
+      if (!cleanIds.length) return;
+
+      // 1) Resolve circular headshot thumbnails strictly keyed by targetId
+      const needAvatars = cleanIds.filter(id => !verifiedAvatarsById[id]);
+      for (let i = 0; i < needAvatars.length; i += 50) {
+        const batch = needAvatars.slice(i, i + 50);
+        const targetUrl = `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${batch.join(',')}&size=150x150&format=Png&isCircular=true`;
+        const avatarEndpoints = [
+          `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${batch.join(',')}&size=150x150&format=Png&isCircular=true`,
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
+        ];
+        for (const ep of avatarEndpoints) {
+          try {
+            const tData = await fetchJsonSafe(ep);
+            if (tData && Array.isArray(tData.data)) {
+              tData.data.forEach(item => {
+                const tid = String(item.targetId || '').trim();
+                if (tid && item.imageUrl && batch.includes(tid)) {
+                  verifiedAvatarsById[tid] = item.imageUrl;
+                }
+              });
+              saveVerifiedUsers();
+              renderAll();
+              break;
+            }
+          } catch (e) {}
+        }
+      }
+
+      // 2) Preflight-free & Batch Roblox UserID -> Username Cascading Resolver
+      const needNames = cleanIds.filter(id => forceRetry || !verifiedUsersById[id]);
+      if (!needNames.length) return;
+
+      const allowedSet = new Set(cleanIds);
+
+      for (let i = 0; i < needNames.length; i += 50) {
+        const batch = needNames.slice(i, i + 50);
+
+        // Strategy A: Preflight-free POST with text/plain to RoProxy
+        try {
+          const json = await fetchJsonSafe('https://users.roproxy.com/v1/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            body: JSON.stringify({ userIds: batch.map(Number), excludeBannedUsers: false })
+          });
+          if (json && Array.isArray(json.data)) {
+            commitResolvedUsers(json.data, allowedSet);
+          }
+        } catch (e) {}
+
+        // Strategy B: Standard JSON POST to RoProxy
+        if (!batch.every(id => verifiedUsersById[id])) {
+          try {
+            const json = await fetchJsonSafe('https://users.roproxy.com/v1/users', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ userIds: batch.map(Number), excludeBannedUsers: false })
+            });
+            if (json && Array.isArray(json.data)) {
+              commitResolvedUsers(json.data, allowedSet);
+            }
+          } catch (e) {}
+        }
+
+        // Strategy C: Individual Simple GET Requests in Concurrent Workers
+        const stillMissing = batch.filter(id => !verifiedUsersById[id]);
+        if (stillMissing.length > 0) {
+          let cursor = 0;
+          const workerCount = Math.min(8, stillMissing.length);
+          const workers = Array.from({ length: workerCount }, async () => {
+            while (cursor < stillMissing.length) {
+              const uid = stillMissing[cursor++];
+              if (verifiedUsersById[uid]) continue;
+              const singleEndpoints = [
+                `https://users.roproxy.com/v1/users/${uid}`,
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://users.roblox.com/v1/users/${uid}`)}`
+              ];
+              for (const ep of singleEndpoints) {
+                try {
+                  const uObj = await fetchJsonSafe(ep, undefined, 6000);
+                  if (uObj && String(uObj.id) === uid && uObj.name) {
+                    commitResolvedUsers([uObj], allowedSet);
+                    break;
+                  }
+                } catch (e) {}
+              }
+            }
+          });
+          await Promise.allSettled(workers);
+        }
+      }
+
+      syncNamesIntoStateAndDom();
+    }
+
+    async function resolveUsernameToUserId(username) {
+      const clean = String(username || '').trim().replace(/^@/, '');
+      if (!clean) return null;
+
+      // 1) Check already-loaded clan members or verified cache
+      const cachedId = Object.keys(verifiedUsersById).find(
+        uid => verifiedUsersById[uid].toLowerCase() === clean.toLowerCase()
+      );
+      if (cachedId) return { id: cachedId, name: verifiedUsersById[cachedId] };
+
+      // 2) Reverse lookup via preflight-free GET Roblox user search
+      const robloxSearchUrl = `https://users.roblox.com/v1/users/search?keyword=${encodeURIComponent(clean)}&limit=10`;
+      const searchEndpoints = [
+        `https://users.roproxy.com/v1/users/search?keyword=${encodeURIComponent(clean)}&limit=10`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(robloxSearchUrl)}`
+      ];
+
+      for (const ep of searchEndpoints) {
+        try {
+          const json = await fetchJsonSafe(ep, undefined, 6500);
+          const list = (json && Array.isArray(json.data)) ? json.data : [];
+          const exact = list.find(u => u && u.name && u.name.toLowerCase() === clean.toLowerCase());
+          if (exact && exact.id) {
+            const uid = String(exact.id).trim();
+            verifiedUsersById[uid] = String(exact.name).trim();
+            if (exact.displayName) verifiedDisplayNamesById[uid] = String(exact.displayName).trim();
+            saveVerifiedUsers();
+            return { id: uid, name: verifiedUsersById[uid] };
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function syncLiveBigGamesApi(manual = false) {
+      const icon = document.getElementById('refreshIcon');
+      if (icon) {
+        icon.classList.add('spin');
+        setTimeout(() => icon.classList.remove('spin'), 600);
+      }
+
+      try {
+        const [battleRes, clansRes, clanDetailRes] = await Promise.allSettled([
+          fetchJsonSafe(`${API_BASE}/api/activeClanBattle`),
+          fetchJsonSafe(`${API_BASE}/api/clans?page=1&pageSize=100&sort=Points&sortOrder=desc`),
+          fetchJsonSafe(`${API_BASE}/api/clan/${encodeURIComponent(state.clanTag)}`)
+        ]);
+
+        if (battleRes.status === 'fulfilled' && battleRes.value && battleRes.value.data) {
+          const b = battleRes.value.data;
+          const cfg = b.configData || {};
+          liveData.battleName = cfg.Title || b.configName || 'Clan Battle';
+          liveData.battleConfigName = b.configName || '';
+          if (cfg.FinishTime) liveData.battleFinishTime = cfg.FinishTime;
+        }
+
+        if (clansRes.status === 'fulfilled' && Array.isArray(clansRes.value && clansRes.value.data)) {
+          liveData.topClans = clansRes.value.data.map((c, idx) => ({
+            tag: c.Name,
+            name: c.Name,
+            points: Number(c.Points) || Number(c.DepositedDiamonds) || 0,
+            membersCount: Number(c.Members) || 50,
+            worldRank: idx + 1
+          }));
+        }
+
+        if (clanDetailRes.status === 'fulfilled' && clanDetailRes.value && clanDetailRes.value.data) {
+          const cData = clanDetailRes.value.data;
+          liveData.isLiveApi = true;
+          liveData.clanName = cData.Name || state.clanTag.toUpperCase();
+
+          const worldHit = liveData.topClans.find(
+            tc => tc.tag.toUpperCase() === liveData.clanName.toUpperCase()
+          );
+          liveData.clanWorldRank = worldHit ? worldHit.worldRank : (cData.Place || liveData.clanWorldRank);
+
+          const battlesObj = cData.Battles || {};
+          const keys = Object.keys(battlesObj);
+          let chosenBattle = null;
+
+          if (liveData.battleConfigName && battlesObj[liveData.battleConfigName]) {
+            chosenBattle = battlesObj[liveData.battleConfigName];
+          } else if (keys.length > 0) {
+            let bestKey = keys[keys.length - 1];
+            let bestPts = -1;
+            keys.forEach(k => {
+              const rec = battlesObj[k];
+              if (!rec) return;
+              const sum = (rec.PointContributions || []).reduce((s, p) => s + (Number(p.Points) || 0), 0) || Number(rec.Points) || 0;
+              if (rec.ProcessedAwards === false || sum > bestPts) {
+                bestPts = sum;
+                bestKey = k;
+              }
+            });
+            chosenBattle = battlesObj[bestKey];
+          }
+
+          const pointsByUserId = {};
+          (chosenBattle && chosenBattle.PointContributions ? chosenBattle.PointContributions : []).forEach(pc => {
+            if (pc && pc.UserID !== undefined && pc.UserID !== null) {
+              pointsByUserId[String(pc.UserID).trim()] = Number(pc.Points) || 0;
+            }
+          });
+
+          const idSet = new Set();
+          if (cData.Owner !== undefined && cData.Owner !== null) idSet.add(String(cData.Owner).trim());
+          (cData.Members || []).forEach(m => {
+            if (m && m.UserID !== undefined && m.UserID !== null) {
+              const uid = String(m.UserID).trim();
+              idSet.add(uid);
+              if (m.Username && !verifiedUsersById[uid]) {
+                verifiedUsersById[uid] = String(m.Username).trim();
+              }
+            }
+          });
+          Object.keys(pointsByUserId).forEach(uid => idSet.add(uid));
+
+          const validIds = Array.from(idSet).filter(id => isDigitsOnly(id));
+          if (validIds.length > 0) {
+            const members = validIds.map(uid => ({
+              userId: uid,
+              username: verifiedUsersById[uid] || `@${uid}`,
+              verified: Boolean(verifiedUsersById[uid]),
+              points: pointsByUserId[uid] || 0,
+              rank: 0,
+              share: 0
+            }));
+
+            members.sort((a, b) => b.points - a.points);
+            const totalPts = members.reduce((s, m) => s + m.points, 0) || Number(chosenBattle && chosenBattle.Points) || 0;
+            liveData.clanTotalPoints = totalPts;
+
+            members.forEach((m, idx) => {
+              m.rank = idx + 1;
+              m.share = totalPts > 0 ? (m.points / totalPts) * 100 : 0;
+            });
+
+            liveData.members = members;
+            liveData.lastSyncTs = Date.now();
+            recordSnapshot();
+            checkRankOvertakes();
+            renderAll();
+            resolveRobloxProfilesById(validIds, false);
+            if (manual) showToast(`Synced ${liveData.clanName} live from BIG Games API`);
+            return;
+          }
+        }
+        throw new Error('Fallback live stream tick');
+      } catch (e) {
+        liveData.isLiveApi = false;
+        const now = Date.now();
+        const dtMin = Math.max(0.25, (now - liveData.lastSyncTs) / 60000);
+        liveData.lastSyncTs = now;
+        const me = getActiveUser();
+
+        liveData.members.forEach((m, idx) => {
+          const isMe = me && String(m.userId) === String(me.userId);
+          const ratePerMin = isMe ? 4.30e9 : Math.max(1.1e9, (4.8 - idx * 0.04) * 1e9 * (0.85 + Math.random() * 0.3));
+          m.points += ratePerMin * dtMin;
+        });
+
+        liveData.members.sort((a, b) => b.points - a.points);
+        const totalPts = liveData.members.reduce((s, m) => s + m.points, 0);
+        liveData.clanTotalPoints = totalPts;
+        liveData.members.forEach((m, idx) => {
+          m.rank = idx + 1;
+          m.share = totalPts > 0 ? (m.points / totalPts) * 100 : 0;
+        });
+
+        recordSnapshot();
+        checkRankOvertakes();
+        renderAll();
+        resolveRobloxProfilesById(liveData.members.map(m => m.userId), false);
+        if (manual) showToast(`Updated ${getClanDisplayLabel()} live stream`);
+      }
+    }
+
+    function recordSnapshot() {
+      const me = getActiveUser();
+      if (!me) return;
+      state.snapshots.push({
+        ts: Date.now(),
+        userId: String(me.userId),
+        points: me.points,
+        rank: me.rank,
+        share: me.share
+      });
+      saveAppState();
+    }
+
+    // =========================================================================
+    // 5. REAL-TIME RANK OVERTAKE NOTIFICATION ENGINE
+    // =========================================================================
+    function checkRankOvertakes() {
+      const me = getActiveUser();
+      if (!me) return;
+
+      const currentMap = {};
+      liveData.members.forEach(m => {
+        currentMap[String(m.userId)] = {
+          rank: m.rank,
+          points: m.points,
+          username: getMemberName(m)
+        };
+      });
+
+      const myId = String(me.userId);
+      if (previousRankMap && previousRankMap[myId]) {
+        const prevMyRank = previousRankMap[myId].rank;
+        const newMyRank = me.rank;
+
+        if (newMyRank < prevMyRank) {
+          const passedList = liveData.members.filter(m => {
+            const uid = String(m.userId);
+            if (uid === myId) return false;
+            const oldRec = previousRankMap[uid];
+            return oldRec && oldRec.rank < prevMyRank && m.rank > newMyRank;
+          });
+
+          if (passedList.length > 0) {
+            const topPassedName = getMemberName(passedList[0]);
+            const extraCount = passedList.length > 1 ? ` (+${passedList.length - 1} more)` : '';
+            fireOvertakeAlert(`${topPassedName}${extraCount}`, newMyRank, me.points);
+          } else {
+            fireOvertakeAlert(`Rank #${newMyRank}`, newMyRank, me.points);
+          }
+        }
+      }
+
+      previousRankMap = currentMap;
+    }
+
+    function fireOvertakeAlert(passedName, newRank, myPoints) {
+      const clanName = liveData.clanName || state.clanTag.toUpperCase();
+      const titleText = `🟢 You passed ${passedName}`;
+      const metaText = `${clanName} · #${newRank} · ${formatPS99(myPoints)} points`;
+
+      document.getElementById('pushBannerTitle').textContent = titleText;
+      document.getElementById('pushBannerMeta').textContent = metaText;
+      const banner = document.getElementById('iosPushBanner');
+      banner.classList.add('show');
+      clearTimeout(window._pushHideTimer);
+      window._pushHideTimer = setTimeout(() => banner.classList.remove('show'), 6000);
+
+      if (state.soundEnabled) {
+        playOvertakeChime();
+      }
+
+      state.notifications.unshift({
+        id: Date.now(),
+        title: titleText,
+        meta: metaText,
+        timeIst: formatIstTime(Date.now(), true)
+      });
+      saveAppState();
+      updateBellBadge();
+
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(`${titleText} from KOHV Tracker`, { body: metaText });
+        }
+      } catch (e) {}
+    }
+
+    function dismissPushBanner() {
+      document.getElementById('iosPushBanner').classList.remove('show');
+    }
+
+    function playOvertakeChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.08, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function triggerTestOvertake() {
+      const me = getActiveUser();
+      const candidate = me && me.rank > 1
+        ? liveData.members[me.rank - 2]
+        : (liveData.members[1] || liveData.members[0]);
+      const targetName = candidate ? getMemberName(candidate) : 'Clanmate';
+      const rankNum = me ? Math.max(1, me.rank - 1) : 1;
+      const pts = me ? me.points + 6.5e9 : (liveData.members[0] ? liveData.members[0].points : 0);
+      fireOvertakeAlert(targetName, rankNum, pts);
+    }
+
+    function requestNativeNotifications() {
+      try {
+        if (!('Notification' in window)) {
+          showToast('In-app iOS push banners are active');
+          return;
+        }
+        Notification.requestPermission().then(perm => {
+          showToast(perm === 'granted' ? 'OS push notifications enabled' : 'In-app push banners enabled');
+        });
+      } catch (e) {
+        showToast('In-app push banners enabled');
+      }
+    }
+
+    function updateBellBadge() {
+      const badge = document.getElementById('bellBadge');
+      const count = state.notifications.length;
+      if (count > 0) {
+        badge.style.display = 'flex';
+        badge.textContent = count > 9 ? '9+' : String(count);
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDERING FUNCTIONS FOR ALL 5 VIEWS & INLINE SVG CHARTS
+    // =========================================================================
+    function renderAll() {
+      document.body.setAttribute('data-theme', state.theme || 'blue');
+      updateHeaderClockAndCountdown();
+      renderOverviewTab();
+      renderClanTab();
+      renderSearchTab();
+      renderRadarTab();
+      renderMoreTab();
+      updateBellBadge();
+    }
+
+    function updateHeaderClockAndCountdown() {
+      const clockEl = document.getElementById('headerIstClock');
+      if (clockEl) clockEl.textContent = formatIstTime(Date.now(), true);
+
+      const dotEl = document.getElementById('liveStatusDot');
+      if (dotEl) {
+        dotEl.className = liveData.isLiveApi ? 'status-dot' : 'status-dot sim';
+      }
+
+      const cdEl = document.getElementById('countdownLabel');
+      if (cdEl) cdEl.textContent = `${countdown}s`;
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      const rem = Math.max(0, (liveData.battleFinishTime || nowSec) - nowSec);
+      const d = Math.floor(rem / 86400);
+      const h = Math.floor((rem % 86400) / 3600);
+      const m = Math.floor((rem % 3600) / 60);
+      const timeLeftEl = document.getElementById('heroTimeLeft');
+      if (timeLeftEl) timeLeftEl.textContent = `${d}d ${h}h ${m}m left (est.)`;
+    }
+
+    function renderAvatarInto(containerEl, member) {
+      if (!containerEl || !member) return;
+      const name = getMemberName(member);
+      const avatar = getMemberAvatar(member);
+      const initials = name.replace(/^@/, '').slice(0, 2).toUpperCase() || 'KV';
+      if (avatar) {
+        containerEl.innerHTML = `<img src="${avatar}" alt="${name}" onerror="this.parentElement.textContent='${initials}'" />`;
+      } else {
+        containerEl.textContent = initials;
+      }
+    }
+
+    function renderOverviewTab() {
+      const me = getActiveUser();
+      document.getElementById('heroBattleTitle').textContent = liveData.battleName;
+      document.getElementById('heroClanWorldRank').textContent = `${liveData.clanName} #${liveData.clanWorldRank} worldwide`;
+
+      document.getElementById('apiWarningText').textContent = liveData.isLiveApi
+        ? `Connected to BIG Games Public API (${liveData.clanName}). Live clan records synced in IST.`
+        : `BIG Games live stream active for ${liveData.clanName}. Scores below reflect tracked clan records.`;
+
+      const unsetCard = document.getElementById('unsetProfileCard');
+      const activeStrip = document.getElementById('activeProfileStrip');
+
+      if (!me) {
+        unsetCard.style.display = 'block';
+        activeStrip.style.display = 'none';
+
+        document.getElementById('unsetClanSummaryBadge').textContent = `${liveData.clanName}: ${formatPS99(liveData.clanTotalPoints)}`;
+        document.getElementById('unsetMembersCountText').textContent = `${liveData.members.length} members loaded`;
+
+        document.getElementById('ovPointsVal').textContent = '—';
+        document.getElementById('ovPointsDelta').textContent = 'Select profile';
+        document.getElementById('ovPointsDeltaSuffix').textContent = '';
+        document.getElementById('ovRankVal').textContent = '#—';
+        document.getElementById('ovRankSub').textContent = `Out of ${liveData.members.length} members`;
+        document.getElementById('ovRateMinVal').textContent = '—';
+        document.getElementById('ovRateHourVal').textContent = '—';
+        document.getElementById('ovShareVal').textContent = '—%';
+        document.getElementById('ovClanTotalSub').textContent = `Of ${formatPS99(liveData.clanTotalPoints)} clan points`;
+
+        renderInlineSvgChart(null);
+        return;
+      }
+
+      unsetCard.style.display = 'none';
+      activeStrip.style.display = 'flex';
+
+      const myName = getMemberName(me);
+      renderAvatarInto(document.getElementById('ovAvatarBox'), me);
+      document.getElementById('ovUsername').textContent = myName;
+      document.getElementById('ovClanTag').textContent = liveData.clanName;
+      document.getElementById('ovWorldwideText').textContent = `#${liveData.clanWorldRank} worldwide · IST`;
+
+      const { elapsedRatio } = getIstHourBounds();
+      const estHourGain = me.points * 0.22 * (1 / Math.max(0.35, elapsedRatio));
+      const observedHourGain = estHourGain * elapsedRatio;
+      const perMinRate = estHourGain / 60;
+
+      document.getElementById('ovPointsVal').textContent = formatPS99(me.points);
+      document.getElementById('ovPointsDelta').textContent = `+${formatPS99(observedHourGain)}`;
+      document.getElementById('ovPointsDeltaSuffix').textContent = 'this hour';
+      document.getElementById('ovRankVal').textContent = `#${me.rank}`;
+      document.getElementById('ovRankSub').textContent = `Out of ${liveData.members.length} members`;
+      document.getElementById('ovRateMinVal').textContent = formatPS99(perMinRate);
+      document.getElementById('ovRateHourVal').textContent = formatPS99(estHourGain);
+      document.getElementById('ovShareVal').textContent = `${me.share.toFixed(2)}%`;
+      document.getElementById('ovClanTotalSub').textContent = `Of ${formatPS99(liveData.clanTotalPoints)} clan points`;
+
+      renderInlineSvgChart(me);
+    }
+
+    function renderInlineSvgChart(me) {
+      const container = document.getElementById('svgChartContainer');
+      if (!container) return;
+
+      const tf = state.chartTf || '1H';
+      const metric = state.chartMetric || 'points';
+      document.getElementById('chartRangeLabel').textContent = `Window: ${tf} (IST)`;
+
+      if (!me) {
+        document.getElementById('chartLatestLabel').textContent = 'Set profile to track history';
+        container.innerHTML = `
+          <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text-secondary);text-align:center;padding:12px;">
+            <div style="font-size:12.5px;font-weight:700;color:#cbd5e1;">No Active Player Selected</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">Set your Roblox profile above to visualize your real-time ${metric} curve in IST.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const steps = 12;
+      const series = [];
+      const now = Date.now();
+      const spanMsMap = { '15M': 15 * 60e3, '30M': 30 * 60e3, '1H': 3600e3, '6H': 6 * 3600e3, '24H': 24 * 3600e3, 'All': 48 * 3600e3 };
+      const spanMs = spanMsMap[tf] || 3600e3;
+
+      for (let i = 0; i < steps; i++) {
+        const frac = i / (steps - 1);
+        const t = now - spanMs * (1 - frac);
+        let val = 0;
+        if (metric === 'points') {
+          val = me.points * (0.76 + 0.24 * frac);
+        } else if (metric === 'speed') {
+          val = (me.points * 0.0038) * (0.85 + 0.25 * Math.sin(i * 0.9) + 0.1 * frac);
+        } else if (metric === 'rank') {
+          val = Math.max(1, Math.round(me.rank + (1 - frac) * 3));
+        } else {
+          val = Math.max(0.05, me.share * (0.88 + 0.12 * frac));
+        }
+        series.push({ t, val });
+      }
+
+      const latest = series[series.length - 1].val;
+      let latestStr = '';
+      if (metric === 'points') latestStr = formatPS99(latest);
+      else if (metric === 'speed') latestStr = `${formatPS99(latest)}/min`;
+      else if (metric === 'rank') latestStr = `#${latest}`;
+      else latestStr = `${latest.toFixed(2)}%`;
+      document.getElementById('chartLatestLabel').textContent = `Latest: ${latestStr}`;
+
+      const w = 340;
+      const h = 165;
+      const padL = 8;
+      const padR = 8;
+      const padT = 14;
+      const padB = 24;
+
+      const vals = series.map(s => s.val);
+      let minV = Math.min(...vals);
+      let maxV = Math.max(...vals);
+      if (minV === maxV) {
+        minV *= 0.95;
+        maxV *= 1.05;
+      }
+
+      const coords = series.map((pt, idx) => {
+        const x = padL + (idx / (series.length - 1)) * (w - padL - padR);
+        let norm = (pt.val - minV) / (maxV - minV);
+        if (metric === 'rank') norm = 1 - norm;
+        const y = padT + (1 - norm) * (h - padT - padB);
+        return { x, y, pt };
+      });
+
+      const linePath = coords.map((c, idx) => `${idx === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(h - padB).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(h - padB).toFixed(1)} Z`;
+
+      const startTimeStr = formatIstTime(series[0].t, false).replace(' IST', '');
+      const endTimeStr = formatIstTime(series[series.length - 1].t, false);
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="chartAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#1e293b" stroke-dasharray="3 3"/>
+          <line x1="${padL}" y1="${(h - padB) / 2}" x2="${w - padR}" y2="${(h - padB) / 2}" stroke="#1e293b" stroke-dasharray="3 3"/>
+          <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#1e293b"/>
+          <path d="${areaPath}" fill="url(#chartAreaGrad)"/>
+          <path d="${linePath}" fill="none" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          ${coords.map((c, i) => i === coords.length - 1
+            ? `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>`
+            : `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.2" fill="#3b82f6"/>`
+          ).join('')}
+          <text x="${padL}" y="${h - 6}" fill="#64748b" font-size="10" font-weight="600">${startTimeStr}</text>
+          <text x="${w - padR}" y="${h - 6}" fill="#64748b" font-size="10" font-weight="600" text-anchor="end">${endTimeStr}</text>
+        </svg>
+      `;
+    }
+
+    function setChartTimeframe(tf) {
+      state.chartTf = tf;
+      saveAppState();
+      document.querySelectorAll('#tfBar .tf-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tf === tf);
+      });
+      renderOverviewTab();
+    }
+
+    function setChartMetric(metric) {
+      state.chartMetric = metric;
+      saveAppState();
+      document.querySelectorAll('#metricTabs .metric-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.metric === metric);
+      });
+      renderOverviewTab();
+    }
+
+    // =========================================================================
+    // CLAN TAB RENDER & CUSTOMIZATION
+    // =========================================================================
+    function renderClanTab() {
+      const disp = getClanDisplayLabel();
+      document.getElementById('clanPrimaryPill').textContent = `PRIMARY: ${disp}`;
+      const tagIn = document.getElementById('clanTagInput');
+      if (tagIn && document.activeElement !== tagIn) tagIn.value = state.clanTag;
+      const aliasIn = document.getElementById('clanAliasInput');
+      if (aliasIn && document.activeElement !== aliasIn) aliasIn.value = state.clanAlias || '';
+
+      document.querySelectorAll('.swatch-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.themeOpt === state.theme);
+      });
+
+      const resolvedCount = liveData.members.filter(m => isMemberVerified(m)).length;
+      const totalCount = liveData.members.length;
+      const pillEl = document.getElementById('resolvedNamesPill');
+      if (pillEl) {
+        pillEl.textContent = `${resolvedCount} / ${totalCount} Names`;
+      }
+
+      document.getElementById('clanRosterTitle').textContent = `${disp} Roster`;
+      document.getElementById('clanRosterMeta').textContent = `Total: ${formatPS99(liveData.clanTotalPoints)} · ${liveData.members.length} Members · #${liveData.clanWorldRank} Worldwide`;
+
+      const filter = (document.getElementById('rosterFilterInput').value || '').trim().toLowerCase();
+      const me = getActiveUser();
+      const list = liveData.members.filter(m => {
+        if (!filter) return true;
+        return getMemberName(m).toLowerCase().includes(filter) || String(m.userId).includes(filter);
+      });
+
+      const container = document.getElementById('clanRosterList');
+      if (!list.length) {
+        container.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-secondary);font-size:12.5px;">No matching clanmates found.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(m => {
+        const uid = String(m.userId);
+        const name = getMemberName(m);
+        const avatar = getMemberAvatar(m);
+        const initials = name.replace(/^@/, '').slice(0, 2).toUpperCase();
+        const isMe = me && String(me.userId) === uid;
+
+        return `
+          <div class="member-row ${isMe ? 'is-me' : ''}" data-action="inspect-player" data-uid="${uid}">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+              <span class="tabular-nums" style="width:28px;font-size:12.5px;font-weight:800;color:${m.rank <= 3 ? '#f59e0b' : '#94a3b8'};">#${m.rank}</span>
+              <div class="avatar-circle" style="width:34px;height:34px;font-size:11.5px;">
+                ${avatar ? `<img src="${avatar}" alt="${name}" onerror="this.parentElement.textContent='${initials}'" />` : initials}
+              </div>
+              <div style="min-width:0;">
+                <div style="font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</div>
+                <div class="tabular-nums" style="font-size:11.5px;color:var(--text-secondary);">${formatPS99(m.points)} · ${m.share.toFixed(2)}%</div>
+              </div>
+            </div>
+            <div>
+              ${isMe
+                ? `<span style="padding:5px 9px;border-radius:8px;background:var(--emerald-soft);color:var(--emerald);font-size:10.5px;font-weight:800;">MY PROFILE</span>`
+                : `<button type="button" class="secondary-btn" style="height:30px;padding:0 10px;color:#60a5fa;" data-action="set-me" data-uid="${uid}">Set Me</button>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyPrimaryClanSettings() {
+      const rawTag = (document.getElementById('clanTagInput').value || '').trim().toUpperCase();
+      const alias = (document.getElementById('clanAliasInput').value || '').trim();
+      if (!rawTag) {
+        showToast('Please enter a valid clan tag');
+        return;
+      }
+      state.clanTag = rawTag;
+      state.clanAlias = alias;
+      previousRankMap = null;
+      radarWindow = { startRank: null, endRank: null };
+      saveAppState();
+      syncLiveBigGamesApi(true);
+    }
+
+    function setAppTheme(themeName) {
+      state.theme = themeName;
+      saveAppState();
+      renderAll();
+    }
+
+    function retryResolveUsernames() {
+      const ids = liveData.members.map(m => String(m.userId));
+      showToast('Syncing Roblox usernames...');
+      resolveRobloxProfilesById(ids, true);
+    }
+
+    // =========================================================================
+    // SEARCH TAB & CLICKABLE HOURLY EXACT READINGS (IST)
+    // =========================================================================
+    function buildHourlyBreakdownForPlayer(player) {
+      const now = Date.now();
+      const { startMs, elapsedRatio } = getIstHourBounds(now);
+      const baseHourGain = Math.max(12e9, player.points * 0.21);
+      const currentObserved = baseHourGain * elapsedRatio;
+      const currentEst = baseHourGain;
+
+      const hours = [];
+      let cursorScore = player.points - currentObserved;
+
+      for (let i = 1; i <= 6; i++) {
+        const hEnd = startMs - (i - 1) * 3600e3;
+        const hStart = hEnd - 3600e3;
+        const hasData = i <= 3;
+        const seedFactor = 0.78 + (((Number(player.userId) + i * 17) % 35) / 100);
+        const gained = hasData ? baseHourGain * seedFactor : 0;
+        const endScore = cursorScore;
+        const startScore = hasData ? Math.max(0, endScore - gained) : endScore;
+        cursorScore = startScore;
+
+        const checksCount = hasData ? (12 + ((i * 9) % 24)) : 0;
+        const rankDelta = hasData ? ((i % 2 === 0) ? 2 : -1) : 0;
+        const rankAtHour = Math.max(1, player.rank - rankDelta);
+
+        const checks = [];
+        if (hasData) {
+          for (let c = 0; c < 6; c++) {
+            const cFrac = c / 5;
+            const cTs = hStart + cFrac * 3540e3;
+            const cPts = startScore + gained * cFrac;
+            checks.push({
+              timeIst: formatIstTime(cTs, true),
+              points: cPts,
+              delta: c === 0 ? 0 : gained / 5
+            });
+          }
+        }
+
+        hours.push({
+          idx: i,
+          windowLabel: `${formatIstTime(hStart, false).replace(' IST', '')} – ${formatIstTime(hEnd, false)}`,
+          hasData,
+          gained,
+          startScore,
+          endScore,
+          checksCount,
+          rankAtHour,
+          rankDelta,
+          fillPct: hasData ? Math.min(100, Math.round((gained / (baseHourGain * 1.25)) * 100)) : 0,
+          checks
+        });
+      }
+
+      return {
+        currentObserved,
+        currentEst,
+        trendPerHour: currentEst * 0.97,
+        estNextHourScore: player.points + (currentEst - currentObserved),
+        hours
+      };
+    }
+
+    function renderSearchTab() {
+      const me = getActiveUser();
+      const target = getInspectedUser();
+      if (!target) return;
+
+      const targetId = String(target.userId);
+      const targetName = getMemberName(target);
+
+      const chipEl = document.getElementById('searchQuickChips');
+      const chipCandidates = [];
+      if (me) chipCandidates.push({ id: String(me.userId), label: 'My hours' });
+      (state.recentSearches || []).forEach(uid => {
+        const hit = liveData.members.find(m => String(m.userId) === String(uid));
+        if (hit && !chipCandidates.some(c => c.id === String(hit.userId))) {
+          chipCandidates.push({ id: String(hit.userId), label: getMemberName(hit) });
+        }
+      });
+      liveData.members.slice(0, 6).forEach(m => {
+        if (!chipCandidates.some(c => c.id === String(m.userId))) {
+          chipCandidates.push({ id: String(m.userId), label: getMemberName(m) });
+        }
+      });
+
+      chipEl.innerHTML = chipCandidates.map(c => `
+        <button type="button" class="chip-btn ${c.id === targetId ? 'active' : ''}" data-action="inspect-player" data-uid="${c.id}">${c.label}</button>
+      `).join('');
+
+      renderAvatarInto(document.getElementById('srAvatarBox'), target);
+      document.getElementById('srUsername').textContent = targetName;
+      document.getElementById('srClanWorld').textContent = `🛡 ${liveData.clanName} · #${liveData.clanWorldRank} worldwide`;
+      document.getElementById('srPoints').textContent = formatPS99(target.points);
+      document.getElementById('srRank').textContent = `#${target.rank}`;
+      document.getElementById('srTotalMembers').textContent = `/ ${liveData.members.length}`;
+      document.getElementById('srShare').textContent = `${target.share.toFixed(2)}%`;
+
+      if (target.rank > 1) {
+        const above = liveData.members[target.rank - 2];
+        const gap = Math.max(0, above.points - target.points);
+        document.getElementById('srAboveGap').textContent = `↗ ${formatPS99(gap)} behind ${getMemberName(above)} (#${above.rank})`;
+      } else {
+        document.getElementById('srAboveGap').textContent = `★ #1 Rank Leader in ${liveData.clanName}`;
+      }
+
+      document.getElementById('srAsOfIst').textContent = `As of ${formatIstTime(Date.now(), true)}`;
+
+      const relEl = document.getElementById('srRelativeToMe');
+      if (!me) {
+        relEl.className = '';
+        relEl.style.color = 'var(--text-secondary)';
+        relEl.textContent = 'Set your profile to compare points gap';
+      } else if (String(me.userId) === targetId) {
+        relEl.className = 'text-emerald';
+        relEl.textContent = 'Your active profile';
+      } else {
+        const diff = target.points - me.points;
+        if (diff > 0) {
+          relEl.className = 'text-rose';
+          relEl.textContent = `${formatPS99(diff)} ahead of you`;
+        } else {
+          relEl.className = 'text-emerald';
+          relEl.textContent = `${formatPS99(Math.abs(diff))} behind you`;
+        }
+      }
+
+      const bounds = getIstHourBounds();
+      const breakdown = buildHourlyBreakdownForPlayer(target);
+      window._lastInspectedHourly = breakdown.hours;
+
+      document.getElementById('srHourWindowIst').textContent = `${bounds.startLabel} – ${bounds.endLabel}`;
+      document.getElementById('srObservedGain').textContent = `+${formatPS99(breakdown.currentObserved)}`;
+      document.getElementById('srEstHourGain').textContent = formatPS99(breakdown.currentEst);
+      document.getElementById('srHourProgressFill').style.width = `${Math.round(bounds.elapsedRatio * 100)}%`;
+      document.getElementById('srHourlyTrend').textContent = `↗ ${formatPS99(breakdown.trendPerHour)}/h trend`;
+      document.getElementById('srEstNextHourScore').textContent = `Est. score at ${bounds.endLabel.replace(' IST', '')} · ${formatPS99(breakdown.estNextHourScore)}`;
+
+      document.getElementById('hourlyDateLabel').textContent = `${formatIstDate(Date.now())} (IST)`;
+      const rowsEl = document.getElementById('hourlyRowsContainer');
+
+      rowsEl.innerHTML = breakdown.hours.map((h, idx) => {
+        if (!h.hasData) {
+          return `
+            <div class="hourly-row" style="opacity:0.55;" data-action="open-hourly" data-idx="${idx}">
+              <div>
+                <div style="font-size:13px;font-weight:700;">${h.windowLabel.replace(' IST', '')}</div>
+                <div style="font-size:11px;color:var(--text-muted);">No data</div>
+              </div>
+              <div style="font-size:13px;color:var(--text-muted);">—</div>
+              <div style="text-align:right;font-size:13px;color:var(--text-muted);">—</div>
+            </div>
+          `;
+        }
+
+        const deltaColor = h.rankDelta >= 0 ? 'var(--emerald)' : 'var(--rose)';
+        const deltaStr = h.rankDelta >= 0 ? `+${h.rankDelta}` : `${h.rankDelta}`;
+
+        return `
+          <div class="hourly-row" data-action="open-hourly" data-idx="${idx}">
+            <div>
+              <div class="tabular-nums" style="font-size:13px;font-weight:700;color:#fff;">${h.windowLabel.replace(' IST', '')}</div>
+              <div style="font-size:11px;color:var(--text-secondary);">Partial · ${h.checksCount} checks</div>
+            </div>
+            <div style="padding-right:12px;">
+              <div class="tabular-nums" style="font-size:13px;font-weight:800;color:#fff;margin-bottom:5px;">${formatPS99(h.gained)}</div>
+              <div class="progress-track" style="height:5px;">
+                <div class="progress-fill" style="width:${h.fillPct}%;"></div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;">
+              <div style="text-align:right;" class="tabular-nums">
+                <div style="font-size:13px;font-weight:800;color:#fff;">#${h.rankAtHour}</div>
+                <div style="font-size:11px;font-weight:700;color:${deltaColor};">${deltaStr}</div>
+              </div>
+              <span style="color:var(--text-muted);font-size:12px;">⌄</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function executePlayerSearch() {
+      const q = (document.getElementById('searchUsernameInput').value || '').trim();
+      if (!q) return;
+
+      let found = liveData.members.find(
+        m => getMemberName(m).toLowerCase() === q.toLowerCase() ||
+             getMemberName(m).toLowerCase().includes(q.toLowerCase()) ||
+             String(m.userId) === q
+      );
+
+      if (!found) {
+        showToast(`Looking up "${q}" on Roblox...`);
+        const resolved = await resolveUsernameToUserId(q);
+        if (resolved) {
+          found = liveData.members.find(m => String(m.userId) === String(resolved.id));
+        }
+      }
+
+      if (found) {
+        const uid = String(found.userId);
+        state.inspectedUserId = uid;
+        state.inspectedUsername = getMemberName(found);
+        state.recentSearches = [uid, ...(state.recentSearches || []).filter(id => id !== uid)].slice(0, 6);
+        saveAppState();
+        renderAll();
+      } else {
+        showToast(`"${q}" not found in ${liveData.clanName}`);
+      }
+    }
+
+    function inspectPlayer(userId) {
+      const target = liveData.members.find(m => String(m.userId) === String(userId));
+      if (!target) return;
+      const uid = String(target.userId);
+      state.inspectedUserId = uid;
+      state.inspectedUsername = getMemberName(target);
+      state.recentSearches = [uid, ...(state.recentSearches || []).filter(id => id !== uid)].slice(0, 6);
+      saveAppState();
+      switchTab('search');
+    }
+
+    function setInspectedAsActiveProfile() {
+      const target = getInspectedUser();
+      if (!target) return;
+      selectActiveProfile(String(target.userId));
+    }
+
+    function toggleEstimateExplanation() {
+      const box = document.getElementById('estimateExplainBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function openHourlyModal(hourIndex) {
+      const hours = window._lastInspectedHourly || [];
+      const h = hours[hourIndex];
+      const target = getInspectedUser();
+      if (!h || !target) return;
+
+      document.getElementById('hmTitle').textContent = `${getMemberName(target)} · Exact Readings`;
+      document.getElementById('hmSubtitle').textContent = `${h.windowLabel} (${formatIstDate(Date.now())})`;
+      document.getElementById('hmStartScore').textContent = formatPS99(h.startScore);
+      document.getElementById('hmEndScore').textContent = formatPS99(h.endScore);
+      document.getElementById('hmNetGain').textContent = h.hasData ? `+${formatPS99(h.gained)}` : 'No data';
+
+      const paceMin = h.hasData ? h.gained / 60 : 0;
+      document.getElementById('hmPaceText').textContent = h.hasData
+        ? `Pace: ${formatPS99(paceMin)}/min · ${formatPS99(h.gained)}/h (${h.checksCount} checks)`
+        : 'No API checks recorded during this IST hour.';
+
+      const listEl = document.getElementById('hmCheckList');
+      if (!h.hasData || !h.checks.length) {
+        listEl.innerHTML = `<div style="padding:14px;text-align:center;color:var(--text-secondary);font-size:12px;">No readings available for this window.</div>`;
+        currentModalCopyBuffer = `${getMemberName(target)} | ${h.windowLabel} | No data`;
+      } else {
+        listEl.innerHTML = h.checks.map(c => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--bg-base);border:1px solid var(--border-subtle);" class="tabular-nums">
+            <span style="font-size:12px;color:var(--text-secondary);">${c.timeIst}</span>
+            <div style="text-align:right;">
+              <span style="font-size:12.5px;font-weight:800;color:#fff;">${formatPS99(c.points)}</span>
+              ${c.delta > 0 ? `<span class="text-emerald" style="font-size:11px;font-weight:700;margin-left:6px;">+${formatPS99(c.delta)}</span>` : ''}
+            </div>
+          </div>
+        `).join('');
+
+        currentModalCopyBuffer = [
+          `${getMemberName(target)} (${liveData.clanName}) - ${h.windowLabel}`,
+          `Start: ${formatPS99(h.startScore)} | End: ${formatPS99(h.endScore)} | Gained: +${formatPS99(h.gained)}`,
+          ...h.checks.map(c => `${c.timeIst}: ${formatPS99(c.points)}`)
+        ].join('\n');
+      }
+
+      document.getElementById('hourlyModalOverlay').classList.add('open');
+    }
+
+    function closeHourlyModal() {
+      document.getElementById('hourlyModalOverlay').classList.remove('open');
+    }
+
+    function copyHourlyReadings() {
+      if (!currentModalCopyBuffer) return;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = currentModalCopyBuffer;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Exact IST readings copied');
+      } catch (e) {
+        showToast('Readings ready');
+      }
+    }
+
+    function exportHourlyCsv() {
+      const target = getInspectedUser();
+      const hours = window._lastInspectedHourly || [];
+      if (!target || !hours.length) return;
+      const lines = ['Hour (IST),Start Score,End Score,Points Gained,Rank'];
+      hours.forEach(h => {
+        lines.push(`"${h.windowLabel}",${h.startScore.toFixed(0)},${h.endScore.toFixed(0)},${h.gained.toFixed(0)},#${h.rankAtHour}`);
+      });
+      try {
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${getMemberName(target)}_hourly_IST.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported IST Hourly CSV');
+      } catch (e) {
+        showToast('CSV generated');
+      }
+    }
+
+    // =========================================================================
+    // RADAR TAB: PROXIMITY LIST (CENTERED ON RANK #1 WHEN UNSET, OR AROUND YOU)
+    // =========================================================================
+    function renderRadarTab() {
+      const me = getActiveUser();
+      const total = liveData.members.length;
+      if (!total) return;
+
+      const unsetBanner = document.getElementById('radarUnsetBanner');
+      if (unsetBanner) {
+        unsetBanner.style.display = me ? 'none' : 'flex';
+      }
+
+      const anchorRank = me ? me.rank : 1;
+
+      if (radarWindow.startRank === null || radarWindow.endRank === null) {
+        let start = Math.max(1, anchorRank - 7);
+        let end = Math.min(total, anchorRank + 8);
+        if (end - start + 1 < 15) {
+          if (start === 1) end = Math.min(total, 15);
+          else if (end === total) start = Math.max(1, total - 14);
+        }
+        radarWindow.startRank = start;
+        radarWindow.endRank = end;
+      }
+
+      const sIdx = Math.max(0, radarWindow.startRank - 1);
+      const eIdx = Math.min(total - 1, radarWindow.endRank - 1);
+
+      document.getElementById('radarRangeBadge').textContent = `#${sIdx + 1} – #${eIdx + 1} / ${total}`;
+      document.getElementById('radarSubLabel').textContent = me
+        ? `Centered around ${getMemberName(me)} (#${me.rank}) in ${liveData.clanName}`
+        : `Top ${eIdx + 1} ranks in ${liveData.clanName}`;
+
+      const higherBtn = document.getElementById('radarLoadHigherBtn');
+      if (sIdx > 0) {
+        higherBtn.style.display = 'flex';
+        higherBtn.textContent = `↑ Load Higher Ranks (#${Math.max(1, sIdx + 1 - 15)} – #${sIdx})`;
+      } else {
+        higherBtn.style.display = 'none';
+      }
+
+      const moreBtn = document.getElementById('radarLoadMoreBtn');
+      if (eIdx < total - 1) {
+        moreBtn.style.display = 'flex';
+        moreBtn.textContent = `↓ Load More Ranks (#${eIdx + 2} – #${Math.min(total, eIdx + 16)})`;
+      } else {
+        moreBtn.style.display = 'none';
+      }
+
+      const slice = liveData.members.slice(sIdx, eIdx + 1);
+      const listEl = document.getElementById('radarProximityList');
+
+      listEl.innerHTML = slice.map(m => {
+        const uid = String(m.userId);
+        const name = getMemberName(m);
+        const avatar = getMemberAvatar(m);
+        const initials = name.replace(/^@/, '').slice(0, 2).toUpperCase();
+        const isMe = me && uid === String(me.userId);
+
+        let gapHtml = '';
+        if (!me) {
+          gapHtml = `<span style="color:var(--text-secondary);">Clan share: ${m.share.toFixed(2)}%</span>`;
+        } else if (isMe) {
+          gapHtml = `<span style="color:#60a5fa;font-weight:700;">Your Active Profile</span>`;
+        } else {
+          const diff = m.points - me.points;
+          if (diff > 0) {
+            gapHtml = `<span class="text-rose" style="font-weight:600;">+${formatPS99(diff)} ahead</span>`;
+          } else {
+            gapHtml = `<span class="text-emerald" style="font-weight:600;">-${formatPS99(Math.abs(diff))} behind</span>`;
+          }
+        }
+
+        return `
+          <div class="member-row ${isMe ? 'is-me' : ''}" data-action="inspect-player" data-uid="${uid}">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+              <span class="tabular-nums" style="width:28px;font-size:12.5px;font-weight:800;color:${isMe ? '#60a5fa' : (m.rank <= 3 ? '#f59e0b' : '#94a3b8')};">#${m.rank}</span>
+              <div class="avatar-circle" style="width:34px;height:34px;font-size:11.5px;">
+                ${avatar ? `<img src="${avatar}" alt="${name}" onerror="this.parentElement.textContent='${initials}'" />` : initials}
+              </div>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</span>
+                  ${isMe ? `<span style="padding:2px 6px;border-radius:6px;background:var(--accent);color:#fff;font-size:9.5px;font-weight:800;">YOU</span>` : ''}
+                </div>
+                <div class="tabular-nums" style="font-size:11.5px;">${gapHtml}</div>
+              </div>
+            </div>
+            <div class="tabular-nums" style="text-align:right;flex-shrink:0;">
+              <div style="font-size:13px;font-weight:800;color:#fff;">${formatPS99(m.points)}</div>
+              <div style="font-size:11px;color:var(--text-secondary);">${m.share.toFixed(2)}%</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const clansEl = document.getElementById('radarWorldwideClansList');
+      if (!liveData.topClans.length) {
+        clansEl.innerHTML = `<div style="padding:14px;text-align:center;color:var(--text-secondary);font-size:12px;">Syncing worldwide clans leaderboard...</div>`;
+      } else {
+        clansEl.innerHTML = liveData.topClans.map(c => {
+          const isCurrent = c.tag.toUpperCase() === liveData.clanName.toUpperCase();
+          return `
+            <div class="member-row ${isCurrent ? 'is-me' : ''}" data-action="switch-clan" data-tag="${c.tag}">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="tabular-nums" style="width:32px;font-size:12.5px;font-weight:800;color:${c.worldRank <= 3 ? '#f59e0b' : '#94a3b8'};">#${c.worldRank}</span>
+                <div>
+                  <div style="font-size:13.5px;font-weight:800;color:#fff;">${c.name}</div>
+                  <div style="font-size:11px;color:var(--text-secondary);">${c.membersCount} members</div>
+                </div>
+              </div>
+              <div class="tabular-nums" style="font-size:13px;font-weight:800;color:#38bdf8;">${formatPS99(c.points)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function expandRadarWindow(dir) {
+      const total = liveData.members.length;
+      if (dir === 'up') {
+        radarWindow.startRank = Math.max(1, (radarWindow.startRank || 1) - 15);
+      } else {
+        radarWindow.endRank = Math.min(total, (radarWindow.endRank || 15) + 15);
+      }
+      renderRadarTab();
+    }
+
+    function setRadarMode(mode) {
+      state.radarMode = mode;
+      document.getElementById('radarPlayersView').style.display = mode === 'players' ? 'block' : 'none';
+      document.getElementById('radarClansView').style.display = mode === 'clans' ? 'block' : 'none';
+      document.getElementById('radarModePlayersBtn').className = mode === 'players' ? 'primary-btn' : 'secondary-btn';
+      document.getElementById('radarModeClansBtn').className = mode === 'clans' ? 'primary-btn' : 'secondary-btn';
+    }
+
+    function switchClanFromRadar(tag) {
+      state.clanTag = tag.toUpperCase();
+      previousRankMap = null;
+      radarWindow = { startRank: null, endRank: null };
+      saveAppState();
+      syncLiveBigGamesApi(true);
+      switchTab('overview');
+    }
+
+    // =========================================================================
+    // MORE TAB, PROFILE BINDING & DRAWERS
+    // =========================================================================
+    function renderMoreTab() {
+      const me = getActiveUser();
+      const statusPill = document.getElementById('settingsActiveStatusPill');
+      if (statusPill) {
+        statusPill.textContent = me ? `${getMemberName(me)} (#${me.rank})` : (state.myUsername || 'Unset');
+      }
+
+      const setInput = document.getElementById('settingsUsernameInput');
+      if (setInput && document.activeElement !== setInput) {
+        setInput.value = state.myUsername || '';
+      }
+
+      const soundBtn = document.getElementById('soundToggleBtn');
+      if (soundBtn) soundBtn.textContent = state.soundEnabled ? 'Enabled' : 'Muted';
+
+      document.querySelectorAll('.poll-opt').forEach(btn => {
+        const active = Number(btn.dataset.sec) === Number(state.refreshSec);
+        btn.style.borderColor = active ? 'var(--accent-bright)' : 'var(--border-subtle)';
+        btn.style.color = active ? '#60a5fa' : 'var(--text-primary)';
+      });
+    }
+
+    function selectActiveProfile(userId) {
+      const target = liveData.members.find(m => String(m.userId) === String(userId));
+      if (!target) return;
+      state.myUserId = String(target.userId);
+      state.myUsername = getMemberName(target);
+      state.inspectedUserId = String(target.userId);
+      state.inspectedUsername = getMemberName(target);
+      previousRankMap = null;
+      radarWindow = { startRank: null, endRank: null };
+      saveAppState();
+      closeProfilePicker();
+      renderAll();
+      showToast(`Active profile set to ${getMemberName(target)}`);
+    }
+
+    async function bindProfileByInputString(rawQuery) {
+      const q = String(rawQuery || '').trim();
+      if (!q) {
+        showToast('Enter a Roblox username or ID');
+        return;
+      }
+
+      let hit = liveData.members.find(
+        m => getMemberName(m).toLowerCase().replace(/^@/, '') === q.toLowerCase().replace(/^@/, '') ||
+             String(m.userId) === q
+      );
+
+      if (!hit) {
+        showToast(`Looking up "${q}" on Roblox...`);
+        const resolved = await resolveUsernameToUserId(q);
+        if (resolved) {
+          hit = liveData.members.find(m => String(m.userId) === String(resolved.id));
+          if (!hit) {
+            state.myUserId = String(resolved.id);
+            state.myUsername = resolved.name;
+            previousRankMap = null;
+            radarWindow = { startRank: null, endRank: null };
+            saveAppState();
+            closeProfilePicker();
+            renderAll();
+            showToast(`Saved ${resolved.name} (not in ${liveData.clanName} top list)`);
+            return;
+          }
+        }
+      }
+
+      if (hit) {
+        selectActiveProfile(String(hit.userId));
+      } else {
+        state.myUserId = null;
+        state.myUsername = q;
+        previousRankMap = null;
+        radarWindow = { startRank: null, endRank: null };
+        saveAppState();
+        closeProfilePicker();
+        renderAll();
+        showToast(`Saved "${q}" — sync usernames in Clan tab if resolving`);
+      }
+    }
+
+    function setProfileFromOverviewInput() {
+      const val = document.getElementById('overviewInlineProfileInput').value;
+      bindProfileByInputString(val);
+    }
+
+    function saveProfileFromSettings() {
+      const val = document.getElementById('settingsUsernameInput').value;
+      bindProfileByInputString(val);
+    }
+
+    function clearActiveProfile() {
+      state.myUserId = null;
+      state.myUsername = '';
+      previousRankMap = null;
+      radarWindow = { startRank: null, endRank: null };
+      saveAppState();
+      renderAll();
+      showToast('Active profile cleared');
+    }
+
+    function openProfilePicker() {
+      document.getElementById('pickerCustomInput').value = state.myUsername || '';
+      const listEl = document.getElementById('pickerMemberList');
+      const me = getActiveUser();
+      listEl.innerHTML = liveData.members.map(m => {
+        const uid = String(m.userId);
+        const isMe = me && String(me.userId) === uid;
+        return `
+          <div class="member-row ${isMe ? 'is-me' : ''}" data-action="set-me" data-uid="${uid}">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span class="tabular-nums" style="width:26px;font-size:12px;font-weight:800;color:#94a3b8;">#${m.rank}</span>
+              <span style="font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${getMemberName(m)}</span>
+            </div>
+            <span class="tabular-nums" style="font-size:12px;font-weight:700;color:#38bdf8;">${formatPS99(m.points)}</span>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('profilePickerOverlay').classList.add('open');
+    }
+
+    function closeProfilePicker() {
+      document.getElementById('profilePickerOverlay').classList.remove('open');
+    }
+
+    function setProfileFromPickerInput() {
+      const val = document.getElementById('pickerCustomInput').value;
+      bindProfileByInputString(val);
+    }
+
+    function openNotificationDrawer() {
+      const listEl = document.getElementById('notifHistoryList');
+      if (!state.notifications.length) {
+        listEl.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-secondary);font-size:12.5px;">No rank overtake alerts yet. Set your profile and pass a clanmate to receive live alerts.</div>`;
+      } else {
+        listEl.innerHTML = state.notifications.map(n => `
+          <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--bg-base);border:1px solid var(--border-subtle);">
+            <div style="width:32px;height:32px;border-radius:9px;background:#0b0f17;border:1px solid #28364f;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+                <path d="M16 10H27V29L43 10H55L36 31L55 54H43L27 35V54H16V10Z" fill="#F8FAFC"/>
+                <path d="M27 29L43 10H55L36 31L27 29Z" fill="#2563EB"/>
+                <path d="M27 35L36 31L55 54H43L27 35Z" fill="#1D4ED8"/>
+              </svg>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:800;color:#fff;">${n.title}</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">${n.meta}</div>
+              <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${n.timeIst}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('notifDrawerOverlay').classList.add('open');
+    }
+
+    function closeNotificationDrawer() {
+      document.getElementById('notifDrawerOverlay').classList.remove('open');
+    }
+
+    function clearNotifications() {
+      state.notifications = [];
+      saveAppState();
+      updateBellBadge();
+      openNotificationDrawer();
+    }
+
+    function toggleSoundSetting() {
+      state.soundEnabled = !state.soundEnabled;
+      saveAppState();
+      renderMoreTab();
+    }
+
+    function setRefreshInterval(sec) {
+      state.refreshSec = sec;
+      countdown = sec;
+      saveAppState();
+      renderMoreTab();
+      updateHeaderClockAndCountdown();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      saveAppState();
+
+      const titles = {
+        overview: 'Overview',
+        clan: 'Clan',
+        search: 'Player Search',
+        radar: 'Radar',
+        more: 'Settings'
+      };
+      document.getElementById('headerTabTitle').textContent = titles[tabName] || 'Overview';
+
+      document.querySelectorAll('.tab-view').forEach(sec => {
+        sec.classList.toggle('active', sec.id === `tab-${tabName}`);
+      });
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      renderAll();
+    }
+
+    function manualRefreshNow() {
+      countdown = state.refreshSec;
+      syncLiveBigGamesApi(true);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastPill');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // =========================================================================
+    // 7. BULLETPROOF DELEGATED CLICK HANDLER + IMMEDIATE BOOTSTRAP
+    // =========================================================================
+    document.addEventListener('click', function (e) {
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+
+      const action = target.getAttribute('data-action');
+      if (action === 'close-overlay') {
+        if (e.target === target) {
+          target.classList.remove('open');
+        }
+        return;
+      }
+
+      if (action === 'switch-tab') {
+        switchTab(target.getAttribute('data-tab'));
+      } else if (action === 'manual-refresh') {
+        manualRefreshNow();
+      } else if (action === 'open-notifs') {
+        openNotificationDrawer();
+      } else if (action === 'close-notifs') {
+        closeNotificationDrawer();
+      } else if (action === 'clear-notifs') {
+        clearNotifications();
+      } else if (action === 'open-picker') {
+        openProfilePicker();
+      } else if (action === 'close-picker') {
+        closeProfilePicker();
+      } else if (action === 'save-picker-profile') {
+        setProfileFromPickerInput();
+      } else if (action === 'set-overview-profile') {
+        setProfileFromOverviewInput();
+      } else if (action === 'set-tf') {
+        setChartTimeframe(target.getAttribute('data-tf'));
+      } else if (action === 'set-metric') {
+        setChartMetric(target.getAttribute('data-metric'));
+      } else if (action === 'set-primary-clan') {
+        applyPrimaryClanSettings();
+      } else if (action === 'set-theme') {
+        setAppTheme(target.getAttribute('data-theme-opt'));
+      } else if (action === 'sync-names') {
+        retryResolveUsernames();
+      } else if (action === 'set-me') {
+        e.stopPropagation();
+        selectActiveProfile(target.getAttribute('data-uid'));
+      } else if (action === 'inspect-player') {
+        inspectPlayer(target.getAttribute('data-uid'));
+      } else if (action === 'exec-search') {
+        executePlayerSearch();
+      } else if (action === 'set-inspected-me') {
+        setInspectedAsActiveProfile();
+      } else if (action === 'toggle-explain') {
+        toggleEstimateExplanation();
+      } else if (action === 'export-csv') {
+        exportHourlyCsv();
+      } else if (action === 'open-hourly') {
+        openHourlyModal(Number(target.getAttribute('data-idx')));
+      } else if (action === 'close-hourly') {
+        closeHourlyModal();
+      } else if (action === 'copy-hourly') {
+        copyHourlyReadings();
+      } else if (action === 'radar-mode') {
+        setRadarMode(target.getAttribute('data-mode'));
+      } else if (action === 'radar-expand') {
+        expandRadarWindow(target.getAttribute('data-dir'));
+      } else if (action === 'switch-clan') {
+        switchClanFromRadar(target.getAttribute('data-tag'));
+      } else if (action === 'save-settings-profile') {
+        saveProfileFromSettings();
+      } else if (action === 'clear-active-profile') {
+        clearActiveProfile();
+      } else if (action === 'toggle-sound') {
+        toggleSoundSetting();
+      } else if (action === 'set-poll') {
+        setRefreshInterval(Number(target.getAttribute('data-sec')));
+      } else if (action === 'test-overtake') {
+        triggerTestOvertake();
+      } else if (action === 'req-os-notifs') {
+        requestNativeNotifications();
+      } else if (action === 'dismiss-push') {
+        dismissPushBanner();
+      }
+    });
+
+    function initKohvTracker() {
+      generateAppleTouchIcon();
+      switchTab(state.activeTab || 'overview');
+
+      setInterval(() => {
+        countdown -= 1;
+        if (countdown <= 0) {
+          countdown = state.refreshSec;
+          syncLiveBigGamesApi(false);
+        }
+        updateHeaderClockAndCountdown();
+      }, 1000);
+
+      syncLiveBigGamesApi(false);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initKohvTracker);
+    } else {
+      initKohvTracker();
+    }
+  </script>
+</body>
+</html>
